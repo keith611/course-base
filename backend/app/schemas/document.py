@@ -1,0 +1,110 @@
+from pydantic import BaseModel, ConfigDict
+
+
+class DocumentOut(BaseModel):
+    """Public-facing document shape. Never includes private_file_path —
+    only signed URLs generated per-request are handed to purchasers.
+    """
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str  # uuid, used as the public identifier
+    title: str
+    description: str | None = None
+    universityId: str
+    universityName: str
+    categoryId: str
+    categoryName: str
+    documentType: str
+    faculty: str | None = None
+    course: str
+    courseCode: str | None = None
+    subject: str | None = None
+    country: str | None = None
+    year: int
+    semester: str | None = None
+    price: float
+    currency: str
+    ratingAverage: float
+    reviewCount: int
+    thumbnailUrl: str | None = None
+    previewUrl: str | None = None
+    status: str
+    purchaseCount: int
+
+    @classmethod
+    def from_model(cls, m):
+        preview_url = f"/api/documents/{m.uuid}/preview" if m.preview_file_path else m.preview_url
+        return cls(
+            id=m.uuid, title=m.title, description=m.description,
+            universityId=str(m.university_id), universityName=m.university.name,
+            categoryId=str(m.category_id), categoryName=m.category.name,
+            documentType=m.document_type.name, faculty=m.faculty,
+            course=m.course, courseCode=m.course_code, subject=m.subject,
+            country=m.country.name if m.country else None,
+            year=m.year, semester=m.semester, price=float(m.price), currency=m.currency,
+            ratingAverage=float(m.rating_average or 0), reviewCount=m.review_count,
+            thumbnailUrl=m.thumbnail_url or preview_url, previewUrl=preview_url,
+            status=m.status.value if hasattr(m.status, "value") else m.status,
+            purchaseCount=m.purchase_count,
+        )
+
+
+class DocumentListResponse(BaseModel):
+    results: list[DocumentOut]
+    total: int
+
+
+class DocumentAdminOut(DocumentOut):
+    downloadCount: int
+    originalFilename: str | None = None
+    createdAt: str
+    updatedAt: str
+
+    @classmethod
+    def from_model(cls, m):
+        base = DocumentOut.from_model(m)
+        return cls(
+            **base.model_dump(),
+            downloadCount=m.download_count,
+            originalFilename=m.original_filename,
+            createdAt=m.created_at.isoformat(),
+            updatedAt=m.updated_at.isoformat(),
+        )
+
+
+class DocumentCreate(BaseModel):
+    title: str
+    description: str | None = None
+    universityId: int
+    categoryId: int
+    documentTypeId: int
+    countryId: int
+    faculty: str | None = None
+    course: str
+    courseCode: str | None = None
+    subject: str | None = None
+    year: int
+    semester: str | None = None
+    price: float
+    currency: str = "USD"
+    thumbnailUrl: str | None = None
+    status: str = "draft"
+
+
+class DocumentUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    universityId: int | None = None
+    categoryId: int | None = None
+    documentTypeId: int | None = None
+    countryId: int | None = None
+    faculty: str | None = None
+    course: str | None = None
+    courseCode: str | None = None
+    subject: str | None = None
+    year: int | None = None
+    semester: str | None = None
+    price: float | None = None
+    currency: str | None = None
+    thumbnailUrl: str | None = None
+    status: str | None = None

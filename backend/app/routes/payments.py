@@ -1,0 +1,151 @@
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import Order, OrderStatus, Payment, PaymentStatus
+from app.schemas.order import PaymentCreateRequest, PaymentCreateResponse
+from app.services.email import send_payment_failed, send_purchase_receipt
+from app.services.payments import get_provider
+
+router = APIRouter(prefix="/api", tags=["payments"])
+
+
+def _get_order_or_404(order_uuid: str, db: Session) -> Order:
+    order = db.query(Order).filter(Order.uuid == order_uuid).first()
+    if not order:
+        raise HTTPException(404, "Order not found")
+    return order
+
+
+@router.post("/payments/create", response_model=PaymentCreateResponse)
+def create_payment(payload: PaymentCreateRequest, db: Session = Depends(get_db)):
+    order = _get_order_or_404(payload.orderId, db)
+    if order.status == OrderStatus.paid.value:
+        raise HTTPException(409, "This order has already been paid")
+
+    provider = get_provider(payload.provider)
+
+    payment = Payment(
+        order_id=order.id,
+        provider=provider.name,
+        idempotency_key=f"{order.uuid}:{uuid.uuid4().hex[:12]}",
+        amount=order.amount,
+        currency=order.currency,
+        status=PaymentStatus.pending.value,
+    )
+    db.add(payment)
+    order.status = OrderStatus.processing.value
+    db.commit()
+
+    try:
+        result = provider.initiate(
+            order=order, amount=float(order.amount), currency=order.currency,
+            meta={"phone": payload.phone},
+        )
+    except Exception as exc:
+        payment.status = PaymentStatus.failed.value
+        order.status = OrderStatus.failed.value
+        db.commit()
+        raise HTTPException(502, f"Could not start payment: {exc}") from exc
+
+    payment.status = result.status
+    payment.provider_transaction_id = result.provider_transaction_id
+    payment.raw_reference = result.raw
+    db.commit()
+
+    extra = result.extra or {}
+    return PaymentCreateResponse(
+        orderId=order.uuid, status=result.status, providerRef=result.provider_transaction_id,
+        approvalUrl=extra.get("approvalUrl"), clientSecret=extra.get("clientSecret"),
+    )
+
+
+def reconcile_order_status(db: Session, order: Order) -> str:
+    """Re-derives an order's true status by checking its latest payment with
+    the provider. This is the only path that can mark an order 'paid' — the
+    frontend reporting success never does. Providers that only confirm via
+    webhook (e.g. M-Pesa) leave the order as-is until the webhook lands.
+    """
+    if order.status in (OrderStatus.paid.value, OrderStatus.failed.value,
+                        OrderStatus.cancelled.value, OrderStatus.refunded.value):
+        return order.status
+
+    payment = (
+        db.query(Payment).filter(Payment.order_id == order.id)
+        .order_by(Payment.created_at.desc()).first()
+    )
+    if not payment:
+        return order.status
+
+    provider = get_provider(payment.provider)
+    try:
+        result = provider.check_status(provider_transaction_id=payment.provider_transaction_id)
+    except NotImplementedError:
+        return order.status  # webhook-driven provider — nothing to poll
+
+    if result.status == payment.status:
+        return order.status
+
+    payment.status = result.status
+    if result.status == "successful":
+        order.status = OrderStatus.paid.value
+        order.document.purchase_count += 1
+        db.commit()
+        access_url = f"{order.customer_email}"  # placeholder; real link sent once access token exists
+        send_purchase_receipt(order.customer_email, order.document.title, float(order.amount), order.currency, access_url)
+    elif result.status == "failed":
+        order.status = OrderStatus.failed.value
+        db.commit()
+        send_payment_failed(order.customer_email, order.document.title)
+    else:
+        db.commit()
+
+    return order.status
+
+
+@router.post("/payments/webhook/{provider_name}")
+async def payment_webhook(provider_name: str, request: Request, db: Session = Depends(get_db)):
+    """Provider callback endpoint. Verifies the payload before trusting it
+    (see each provider's verify_webhook), then applies the same idempotent
+    status transition reconcile_order_status uses — a duplicate/replayed
+    callback for an already-resolved payment is a no-op.
+    """
+    provider = get_provider(provider_name)
+    body = await request.body()
+
+    try:
+        event = provider.verify_webhook(payload=body, headers=dict(request.headers))
+    except NotImplementedError as exc:
+        raise HTTPException(501, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(400, f"Invalid webhook payload: {exc}") from exc
+
+    payment = db.query(Payment).filter(
+        Payment.provider_transaction_id == event["provider_transaction_id"]
+    ).first()
+    if not payment:
+        # Unknown transaction — acknowledge without error so the provider
+        # doesn't retry forever, but do nothing.
+        return {"received": True}
+
+    if payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value):
+        return {"received": True, "note": "already processed"}  # idempotent
+
+    order = db.query(Order).filter(Order.id == payment.order_id).first()
+    payment.status = event["status"]
+
+    if event["status"] == "successful":
+        order.status = OrderStatus.paid.value
+        order.document.purchase_count += 1
+        db.commit()
+        send_purchase_receipt(order.customer_email, order.document.title, float(order.amount), order.currency, order.customer_email)
+    elif event["status"] == "failed":
+        order.status = OrderStatus.failed.value
+        db.commit()
+        send_payment_failed(order.customer_email, order.document.title)
+    else:
+        db.commit()
+
+    return {"received": True}

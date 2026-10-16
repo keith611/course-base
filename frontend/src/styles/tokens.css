@@ -1,0 +1,48 @@
+:root {
+  /* Color */
+  --ink-navy: #183B36;
+  --ink-navy-soft: #214E46;
+  --white: #FFFFFF;
+  --paper: #F5F7F2;
+  --paper-line: #E2E9E1;
+  --signal-blue: #2E806D;
+  --signal-blue-dark: #246B5A;
+  --violet: #B85F49;
+  --text-primary: #1D2A27;
+  --text-muted: #5E706B;
+  --text-inverse: #E9F1EC;
+  --success: #27805A;
+  --error: #BF4B45;
+  --warning: #A96A18;
+  --accent-warm: #D98265;
+
+  /* Type */
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Scale (Elements of Typographic Style-ish ratio ~1.25) */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-card: 0 2px 5px rgba(24, 59, 54, 0.06), 0 10px 24px rgba(24, 59, 54, 0.08);
+  --max-width: 1180px;
+}

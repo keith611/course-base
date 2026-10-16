@@ -1,0 +1,199 @@
+import React, { useEffect, useState } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import { Check, FileText, Lock, ShieldCheck, ShoppingCart } from 'lucide-react'
+import { getDocument } from '../services/api.js'
+import { getDocumentReviews, submitDocumentReview } from '../services/api.js'
+import { useCart } from '../contexts/CartContext.jsx'
+import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
+import { useToast } from '../components/Toast.jsx'
+import { RatingInput, RatingSummary } from '../components/ReviewControls.jsx'
+
+export default function DocumentDetails() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { items, addItem } = useCart()
+  const { customer } = useCustomerAuth()
+  const { showToast } = useToast()
+  const [doc, setDoc] = useState(null)
+  const [reviewData, setReviewData] = useState({ averageRating: null, reviewCount: 0, reviews: [], myReview: null })
+  const [reviewsLoaded, setReviewsLoaded] = useState(false)
+  const [rating, setRating] = useState(0)
+  const [comment, setComment] = useState('')
+  const [reviewError, setReviewError] = useState('')
+  const [submittingReview, setSubmittingReview] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    setDoc(null)
+    setError(null)
+    setReviewsLoaded(false)
+    setReviewData({ averageRating: null, reviewCount: 0, reviews: [], myReview: null })
+    setRating(0)
+    setComment('')
+    getDocument(id).then(setDoc).catch((e) => setError(e.message))
+    getDocumentReviews(id).then((data) => {
+      setReviewData(data)
+      setRating(data.myReview?.rating || 0)
+      setComment(data.myReview?.comment || '')
+    }).catch(() => setReviewData({ averageRating: null, reviewCount: 0, reviews: [], myReview: null }))
+      .finally(() => setReviewsLoaded(true))
+  }, [id])
+
+  const handleReviewSubmit = async (event) => {
+    event.preventDefault()
+    setReviewError('')
+    if (!rating) {
+      setReviewError('Choose a star rating before submitting.')
+      return
+    }
+    setSubmittingReview(true)
+    try {
+      await submitDocumentReview(id, { rating, comment })
+      const updatedReviews = await getDocumentReviews(id)
+      setReviewData(updatedReviews)
+      showToast('Your review has been saved.', 'success')
+    } catch (reviewSubmitError) {
+      setReviewError(reviewSubmitError.message || 'Could not save your review.')
+    } finally {
+      setSubmittingReview(false)
+    }
+  }
+
+  if (error) {
+    return (
+      <div className="container section">
+        <div className="empty-state">
+          <h3 style={{ color: 'var(--ink-navy)' }}>Document not found</h3>
+          <p>{error}</p>
+          <Link to="/browse" className="btn btn-primary">Back to browse</Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (!doc) {
+    return (
+      <div className="container section">
+        <div className="skeleton" style={{ height: 32, width: '50%', marginBottom: 16 }} />
+        <div className="skeleton" style={{ height: 300, width: '100%' }} />
+      </div>
+    )
+  }
+
+  const isInCart = items.some((item) => String(item.id) === String(doc.id))
+
+  return (
+    <div className="container section">
+      <div className="checkout-layout">
+        <div>
+          <div className="doc-meta" style={{ marginBottom: 12 }}>
+            <span className="tag">{doc.documentType}</span>
+            <span className="tag tag-violet">{doc.categoryName}</span>
+            <span className="tag">{doc.year} · {doc.semester}</span>
+          </div>
+          <h1 style={{ fontSize: 'var(--step-3)' }}>{doc.title}</h1>
+          <p className="doc-university" style={{ fontSize: 'var(--step-0)', marginBottom: 24 }}>
+            {doc.universityName} · {doc.course} ({doc.courseCode})
+          </p>
+
+          <h3>About this document</h3>
+          <p>{doc.description}</p>
+
+          <h3>Preview</h3>
+          <div className="document-preview">
+            {doc.previewUrl ? (
+              <img src={doc.previewUrl} alt={`First page preview of ${doc.title}`} />
+            ) : (
+              <div className="document-preview-empty">
+                <FileText size={40} strokeWidth={1.5} />
+                <p>A title-page preview is not available for this document yet.</p>
+              </div>
+            )}
+            <p className="document-preview-caption">Page 1 preview · full document available after purchase</p>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--text-muted)', fontSize: 'var(--step--1)' }}>
+            <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>This document is stored privately and only unlocked via a secure link after payment is verified.</span>
+          </div>
+
+          <section className="document-reviews" aria-labelledby="reviews-heading">
+            <div className="reviews-header">
+              <div>
+                <h3 id="reviews-heading">Ratings & reviews</h3>
+                <RatingSummary rating={reviewData.averageRating} count={reviewData.reviewCount} />
+              </div>
+            </div>
+
+            {customer ? (
+              <form className="review-form" onSubmit={handleReviewSubmit}>
+                <h4>{reviewData.myReview ? 'Update your review' : 'Leave a review'}</h4>
+                <RatingInput value={rating} onChange={setRating} disabled={!reviewsLoaded || submittingReview} />
+                <label className="review-label" htmlFor="document-review-comment">Your comment</label>
+                <textarea
+                  id="document-review-comment"
+                  value={comment}
+                  onChange={(event) => setComment(event.target.value)}
+                  maxLength={2000}
+                  rows={4}
+                  disabled={!reviewsLoaded || submittingReview}
+                  placeholder="What should other students know about this document?"
+                  required
+                />
+                {reviewError && <div className="form-error" role="alert">{reviewError}</div>}
+                <div className="review-form-footer">
+                  <span>{comment.length}/2000</span>
+                  <button className="btn btn-primary btn-sm" disabled={!reviewsLoaded || submittingReview}>
+                    {!reviewsLoaded ? 'Loading reviews…' : submittingReview ? 'Saving…' : reviewData.myReview ? 'Update review' : 'Post review'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <p className="review-sign-in">
+                <Link to="/account">Sign in</Link> to rate this document and share a comment.
+              </p>
+            )}
+
+            <div className="review-list">
+              {reviewData.reviews.map((review) => (
+                <article className="review-item" key={review.id}>
+                  <div className="review-item-header">
+                    <RatingSummary rating={review.rating} count={0} compact showCount={false} />
+                    <time dateTime={review.updatedAt}>{new Date(review.updatedAt).toLocaleDateString()}</time>
+                  </div>
+                  <p>{review.comment}</p>
+                  {review.adminEdited && <span className="review-edited">Edited by Coursebase</span>}
+                </article>
+              ))}
+              {reviewData.reviewCount > reviewData.reviews.length && (
+                <p className="review-more-count">Showing {reviewData.reviews.length} of {reviewData.reviewCount} reviews.</p>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <div className="summary-card">
+          <div className="doc-price" style={{ fontSize: 'var(--step-3)', marginBottom: 4 }}>
+            ${doc.price.toFixed(2)}
+          </div>
+          <p style={{ marginBottom: 20 }}>{doc.purchaseCount} students have purchased this document</p>
+          <div className="summary-rating"><RatingSummary rating={reviewData.averageRating} count={reviewData.reviewCount} /></div>
+          <button className="btn btn-primary btn-block" onClick={() => navigate(`/checkout/${doc.id}`)}>
+            Buy now
+          </button>
+          <button
+            className="btn btn-ghost btn-block"
+            style={{ marginTop: 10 }}
+            onClick={() => addItem(doc)}
+            disabled={isInCart}
+          >
+            {isInCart ? <><Check size={18} /> Added to cart</> : <><ShoppingCart size={18} /> Add to cart</>}
+          </button>
+          <p style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'var(--step--1)', marginTop: 12, marginBottom: 0 }}>
+            <Lock size={14} /> Sign in required to purchase; browsing is open
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}

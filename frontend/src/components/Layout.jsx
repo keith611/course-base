@@ -1,0 +1,151 @@
+import React, { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Menu, Moon, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
+import { useCart } from '../contexts/CartContext.jsx'
+import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
+
+const NAV_LINKS = [
+  { to: '/browse', label: 'Browse' },
+  { to: '/categories', label: 'Categories' },
+  { to: '/recover', label: 'Recover purchases' },
+  { to: '/faq', label: 'FAQ' },
+]
+
+export default function Layout() {
+  const [open, setOpen] = useState(false)
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('coursebase-theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  const { pathname } = useLocation()
+  const { items } = useCart()
+  const { customer } = useCustomerAuth()
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('coursebase-theme', theme)
+    } catch {
+      return
+    }
+  }, [theme])
+
+  return (
+    <div className="site-shell" data-theme={theme}>
+      <header className="site-header">
+        <div className="container">
+          <Link to="/" className="brand">Coursebase</Link>
+          <nav className="nav-links" aria-label="Primary">
+            {NAV_LINKS.map((l) => (
+              <Link key={l.to} to={l.to}>{l.label}</Link>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <Link
+              to="/account"
+              className="account-link"
+              aria-label={customer ? 'Account' : 'Sign in'}
+              title={customer ? 'Account' : 'Sign in'}
+              onClick={() => setOpen(false)}
+            >
+              {customer ? (
+                <span className="account-avatar" aria-hidden="true">{customerInitials(customer)}</span>
+              ) : (
+                <UserRound size={18} />
+              )}
+              <span className="account-link-label">{customer ? 'Account' : 'Sign in'}</span>
+            </Link>
+            <Link
+              to="/cart"
+              className="cart-link"
+              aria-label={items.length ? `Cart, ${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'Cart, empty'}
+              title="Cart"
+              onClick={() => setOpen(false)}
+            >
+              <ShoppingCart size={20} />
+              {items.length > 0 && <span className="cart-count" aria-hidden="true">{items.length}</span>}
+            </Link>
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+            <button
+              className="nav-toggle"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+        <nav className={`mobile-nav ${open ? 'open' : ''}`} aria-label="Mobile">
+          {NAV_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
+          ))}
+        </nav>
+      </header>
+
+      <main>
+        <div className="route-transition" key={pathname}>
+          <Outlet />
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  )
+}
+
+function customerInitials(customer) {
+  const displayName = customer.fullName?.trim()
+  const parts = (displayName || customer.email?.split('@')[0] || '').split(/[\s._-]+/).filter(Boolean)
+  if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  return (parts[0] || '?').slice(0, 2).toUpperCase()
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <h4>Coursebase</h4>
+            <p style={{ color: '#B9C6E6', maxWidth: '32ch' }}>
+              University past papers, notes and revision materials from institutions around the world.
+            </p>
+          </div>
+          <div>
+            <h4>Company</h4>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+            <Link to="/faq">FAQ</Link>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <Link to="/terms">Terms of service</Link>
+            <Link to="/privacy">Privacy policy</Link>
+            <Link to="/refund-policy">Refund policy</Link>
+            <Link to="/copyright">Report copyright issue</Link>
+          </div>
+          <div>
+            <h4>Support</h4>
+            <Link to="/recover">Recover a purchase</Link>
+            <Link to="/contact">Get help</Link>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Coursebase. All rights reserved.</span>
+          <span>Sample data shown in this build is for development only.</span>
+        </div>
+      </div>
+    </footer>
+  )
+}

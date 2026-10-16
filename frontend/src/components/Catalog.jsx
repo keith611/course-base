@@ -1,0 +1,113 @@
+import React, { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, BookOpen, Check, FileText, Search, ShoppingCart } from 'lucide-react'
+import { useCart } from '../contexts/CartContext.jsx'
+import { RatingSummary } from './ReviewControls.jsx'
+
+export function DocumentCard({ doc }) {
+  const { items, addItem } = useCart()
+  const isInCart = items.some((item) => String(item.id) === String(doc.id))
+
+  return (
+    <article className="doc-card">
+      <Link to={`/documents/${doc.id}`} className="doc-card-cover" aria-label={`Open ${doc.title}`}>
+        <div className="doc-card-thumb">
+          {doc.thumbnailUrl
+            ? <img src={doc.thumbnailUrl} alt={`Title page preview of ${doc.title}`} />
+            : <FileText size={38} strokeWidth={1.4} />}
+        </div>
+      </Link>
+      <div className="doc-card-body">
+        <div className="doc-meta">
+          <span className="tag">{doc.documentType}</span>
+          <span className="tag tag-violet">{doc.year}</span>
+        </div>
+        <h3 className="doc-title">{doc.title}</h3>
+        <div className="doc-university">{doc.universityName} · {doc.courseCode}</div>
+        <RatingSummary rating={doc.ratingAverage} count={doc.reviewCount} compact />
+      </div>
+      <div className="doc-card-footer">
+        <div className="doc-card-price-line">
+          <span className="doc-price">${doc.price.toFixed(2)}</span>
+          <span className="doc-purchases">{doc.purchaseCount} purchases</span>
+        </div>
+        <button
+          className={`quick-add-button ${isInCart ? 'added' : ''}`}
+          type="button"
+          aria-label={isInCart ? `${doc.title} is in your cart` : `Add ${doc.title} to cart`}
+          title={isInCart ? 'Added to cart' : 'Add to cart'}
+          disabled={isInCart}
+          onClick={() => addItem(doc)}
+        >
+          {isInCart ? <Check size={18} /> : <ShoppingCart size={18} />}
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export function DocumentCardSkeleton() {
+  return (
+    <div className="doc-card">
+      <div className="doc-card-thumb skeleton" />
+      <div className="doc-card-body">
+        <div className="skeleton" style={{ height: 14, width: '40%' }} />
+        <div className="skeleton" style={{ height: 20, width: '90%', marginTop: 8 }} />
+        <div className="skeleton" style={{ height: 14, width: '60%', marginTop: 8 }} />
+      </div>
+    </div>
+  )
+}
+
+export function UniversityCard({ university, documentCount }) {
+  const navigate = useNavigate()
+  const initials = university.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
+  return (
+    <button className="uni-card" onClick={() => navigate(`/browse?universityId=${university.id}`)}>
+      <div className="uni-logo">{initials}</div>
+      <strong style={{ fontFamily: 'var(--font-display)', color: 'var(--ink-navy)', fontSize: 'var(--step-1)' }}>
+        {university.name}
+      </strong>
+      <div className="uni-country">{documentCount ?? '—'} documents available</div>
+    </button>
+  )
+}
+
+export function CategoryPill({ category, documentCount, index = 0 }) {
+  const navigate = useNavigate()
+  return (
+    <button
+      className={`category-pill category-tone-${index % 4}`}
+      onClick={() => navigate(`/browse?categoryId=${category.id}`)}
+    >
+      <span className="category-icon"><BookOpen size={18} /></span>
+      <span className="category-copy">
+        <strong>{category.name}</strong>
+        <span>{documentCount == null ? 'Explore resources' : `${documentCount} documents`}</span>
+      </span>
+      <ArrowUpRight className="category-arrow" size={16} />
+    </button>
+  )
+}
+
+export function SearchBar({ defaultValue = '', onSubmit, placeholder }) {
+  const [value, setValue] = useState(defaultValue)
+  return (
+    <form
+      className="search-bar"
+      role="search"
+      onSubmit={(e) => { e.preventDefault(); onSubmit(value) }}
+    >
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder={placeholder || 'Search university, course, subject or past paper...'}
+        aria-label="Search documents"
+      />
+      <button type="submit" className="btn btn-primary">
+        <Search size={18} /> Search
+      </button>
+    </form>
+  )
+}
