@@ -9,7 +9,7 @@ export default function Catalog() {
   return (
     <div className="admin-page">
       <h2 style={{ marginTop: 0 }}>Catalog</h2>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+      <div className="admin-catalog-tabs" style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         {TABS.map((t) => (
           <button
             key={t} className={`btn btn-sm ${tab === t ? 'btn-primary' : 'btn-ghost'}`}
