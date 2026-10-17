@@ -7,6 +7,7 @@ Create Date: 2026-09-03
 """
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 revision = "0001_initial"
 down_revision = None
@@ -15,7 +16,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    document_status = sa.Enum("draft", "published", "unpublished", "archived", name="document_status")
+    document_status = postgresql.ENUM(
+        "draft", "published", "unpublished", "archived",
+        name="document_status",
+        create_type=False,
+    )
 
     op.create_table(
         "admins",
