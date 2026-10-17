@@ -77,7 +77,7 @@ def run():
     try:
         if db.query(Admin).count() == 0:
             db.add(Admin(email=ADMIN_EMAIL, password_hash=hash_password(ADMIN_PASSWORD), full_name="Platform Admin"))
-            print(f"Created admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD} (change this password after first login)")
+            print(f"Created admin: {ADMIN_EMAIL}")
 
         country_by_code = {}
         for name, code in COUNTRIES:
