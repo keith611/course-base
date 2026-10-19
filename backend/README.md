@@ -55,9 +55,9 @@ alembic upgrade head
 python seed.py
 ```
 
-This creates the sample universities/categories/document types/documents
-that match the frontend's mock dataset (so switching the frontend off mock
-mode shows the same catalog), plus a first admin:
+This creates the catalog metadata (universities, categories, document types)
+and a first admin. No documents are seeded; add documents through the admin
+panel:
 
 - Email: `admin@coursebase.example`
 - Password: `ChangeMe123!`
