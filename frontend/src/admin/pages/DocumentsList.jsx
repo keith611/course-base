@@ -95,8 +95,8 @@ export default function DocumentsList() {
               return (
                 <tr key={d.id}>
                   <td><Link to={`/admin/documents/${d.id}`}>{d.title}</Link></td>
-                  <td>{d.universityName}</td>
-                  <td>{d.documentType}</td>
+                  <td>{d.universityName || '—'}</td>
+                  <td>{d.documentType || '—'}</td>
                   <td>${d.price.toFixed(2)}</td>
                   <td>
                     <span className={`admin-preview-status ${hasPreview ? 'ready' : 'missing'}`}>

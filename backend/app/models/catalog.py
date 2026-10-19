@@ -93,20 +93,20 @@ class Document(Base):
         String(300), unique=True, index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=True)
 
-    university_id: Mapped[int] = mapped_column(ForeignKey(
-        "universities.id", ondelete="RESTRICT"), nullable=False)
+    university_id: Mapped[int | None] = mapped_column(ForeignKey(
+        "universities.id", ondelete="RESTRICT"), nullable=True)
     category_id: Mapped[int] = mapped_column(ForeignKey(
         "categories.id", ondelete="RESTRICT"), nullable=False)
-    document_type_id: Mapped[int] = mapped_column(ForeignKey(
-        "document_types.id", ondelete="RESTRICT"), nullable=False)
-    country_id: Mapped[int] = mapped_column(ForeignKey(
-        "countries.id", ondelete="RESTRICT"), nullable=False)
+    document_type_id: Mapped[int | None] = mapped_column(ForeignKey(
+        "document_types.id", ondelete="RESTRICT"), nullable=True)
+    country_id: Mapped[int | None] = mapped_column(ForeignKey(
+        "countries.id", ondelete="RESTRICT"), nullable=True)
 
     faculty: Mapped[str] = mapped_column(String(255), nullable=True)
     course: Mapped[str] = mapped_column(String(255), nullable=False)
     course_code: Mapped[str] = mapped_column(String(50), nullable=True)
     subject: Mapped[str] = mapped_column(String(255), nullable=True)
-    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     semester: Mapped[str] = mapped_column(String(50), nullable=True)
 
     price: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
@@ -136,10 +136,10 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    university: Mapped["University"] = relationship(back_populates="documents")
+    university: Mapped["University | None"] = relationship(back_populates="documents")
     category: Mapped["Category"] = relationship(back_populates="documents")
-    document_type: Mapped["DocumentType"] = relationship(
+    document_type: Mapped["DocumentType | None"] = relationship(
         back_populates="documents")
-    country: Mapped["Country"] = relationship()
+    country: Mapped["Country | None"] = relationship()
     reviews: Mapped[list["DocumentReview"]] = relationship(
         back_populates="document")

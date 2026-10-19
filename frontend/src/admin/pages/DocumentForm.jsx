@@ -4,8 +4,7 @@ import { ImagePlus, Minus, Plus, Send, ChevronDown, RefreshCw, X } from 'lucide-
 import * as adminApi from '../adminApi.js'
 
 const EMPTY = {
-  title: '', description: '', universityId: '', categoryId: '', documentTypeId: '', countryId: '',
-  faculty: '', course: '', courseCode: '', subject: '', year: new Date().getFullYear(), semester: '',
+  title: '', description: '', categoryId: '', course: '',
   price: '1.00', currency: 'USD', status: 'published', thumbnailUrl: '',
 }
 
@@ -23,27 +22,21 @@ export default function DocumentForm() {
   const [textbookSearch, setTextbookSearch] = useState('')
   const [textbookSearchMessage, setTextbookSearchMessage] = useState('')
   const [keywords, setKeywords] = useState('')
-  const [universities, setUniversities] = useState([])
   const [categories, setCategories] = useState([])
-  const [documentTypes, setDocumentTypes] = useState([])
-  const [countries, setCountries] = useState([])
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [loaded, setLoaded] = useState(!isEdit)
 
   useEffect(() => {
-    Promise.all([adminApi.listUniversities(), adminApi.listCategories(), adminApi.listDocumentTypes(), adminApi.listCountries()])
-      .then(([u, c, t, co]) => { setUniversities(u); setCategories(c); setDocumentTypes(t); setCountries(co) })
-      .catch((e) => setError(e.message))
+    adminApi.listCategories().then(setCategories).catch((e) => setError(e.message))
   }, [])
 
   useEffect(() => {
     if (!isEdit) return
     adminApi.getDocument(id).then((d) => {
       setForm({
-        title: d.title, description: d.description || '', universityId: d.universityId, categoryId: d.categoryId,
-        documentTypeId: '', countryId: '', faculty: d.faculty || '', course: d.course, courseCode: d.courseCode || '',
-        subject: d.subject || '', year: d.year, semester: d.semester || '', price: d.price, currency: d.currency,
+        title: d.title, description: d.description || '', categoryId: d.categoryId, course: d.course,
+        price: d.price, currency: d.currency,
         status: d.status, thumbnailUrl: d.thumbnailUrl || '',
       })
       setSavedPreviewUrl(d.previewUrl || d.thumbnailUrl || '')
@@ -102,9 +95,8 @@ export default function DocumentForm() {
     try {
       if (isEdit) {
         await adminApi.updateDocument(id, {
-          title: form.title, description: form.description, faculty: form.faculty,
-          course: form.course, courseCode: form.courseCode, subject: form.subject,
-          year: Number(form.year), semester: form.semester, price: Number(form.price),
+          title: form.title, description: form.description,
+          course: form.course, price: Number(form.price),
           currency: form.currency, status: form.status, thumbnailUrl: form.thumbnailUrl,
         })
         if (file) await adminApi.replaceDocumentFile(id, buildFileForm())
@@ -140,7 +132,9 @@ export default function DocumentForm() {
 
   const buildCreateForm = () => {
     const fd = new FormData()
-    Object.entries(form).forEach(([k, v]) => fd.append(k, v))
+    Object.entries(form).forEach(([k, v]) => {
+      if (v !== '') fd.append(k, v)
+    })
     fd.append('file', file)
     fd.append('coverPage', coverPage)
     if (previewFile) fd.append('previewFile', previewFile)
@@ -215,54 +209,6 @@ export default function DocumentForm() {
                 <option value="">Select category</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
-            </div>
-
-            <div className="admin-upload-extra-fields">
-              <div className="form-field">
-                <label className="admin-upload-label" htmlFor="document-university">University <span aria-hidden="true">*</span></label>
-                <select id="document-university" required disabled={isEdit} value={form.universityId} onChange={(e) => set('universityId', e.target.value)}>
-                  <option value="">Select university</option>
-                  {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
-              </div>
-
-              {!isEdit && (
-                <div className="grid grid-2">
-                  <div className="form-field">
-                    <label className="admin-upload-label" htmlFor="document-type">Document Type <span aria-hidden="true">*</span></label>
-                    <select id="document-type" required value={form.documentTypeId} onChange={(e) => set('documentTypeId', e.target.value)}>
-                      <option value="">Select document type</option>
-                      {documentTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                    </select>
-                  </div>
-                  <div className="form-field">
-                    <label className="admin-upload-label" htmlFor="document-country">Country <span aria-hidden="true">*</span></label>
-                    <select id="document-country" required value={form.countryId} onChange={(e) => set('countryId', e.target.value)}>
-                      <option value="">Select country</option>
-                      {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-2">
-                <div className="form-field"><label className="admin-upload-label" htmlFor="document-course-code">Course Code</label><input id="document-course-code" value={form.courseCode} onChange={(e) => set('courseCode', e.target.value)} /></div>
-                <div className="form-field"><label className="admin-upload-label" htmlFor="document-subject">Subject</label><input id="document-subject" value={form.subject} onChange={(e) => set('subject', e.target.value)} /></div>
-              </div>
-              <div className="grid grid-2">
-                <div className="form-field"><label className="admin-upload-label" htmlFor="document-faculty">Faculty</label><input id="document-faculty" value={form.faculty} onChange={(e) => set('faculty', e.target.value)} /></div>
-                <div className="form-field"><label className="admin-upload-label" htmlFor="document-year">Year <span aria-hidden="true">*</span></label><input id="document-year" type="number" required value={form.year} onChange={(e) => set('year', e.target.value)} /></div>
-              </div>
-              <div className="form-field"><label className="admin-upload-label" htmlFor="document-semester">Semester</label><input id="document-semester" value={form.semester} onChange={(e) => set('semester', e.target.value)} /></div>
-              <div className="form-field">
-                <label className="admin-upload-label" htmlFor="document-status">Status</label>
-                <select id="document-status" value={form.status} onChange={(e) => set('status', e.target.value)}>
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="unpublished">Unpublished</option>
-                  <option value="archived">Archived</option>
-                </select>
-              </div>
             </div>
 
             <div className="form-field">

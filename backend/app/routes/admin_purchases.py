@@ -52,7 +52,8 @@ def list_purchases(
         latest_payment = max(o.payments, key=lambda p: p.created_at) if o.payments else None
         results.append(AdminPurchaseOut(
             orderId=o.uuid, customerEmail=o.customer_email, documentTitle=o.document.title,
-            universityName=o.document.university.name, amount=float(o.amount), currency=o.currency,
+            universityName=o.document.university.name if o.document.university else "—",
+            amount=float(o.amount), currency=o.currency,
             paymentMethod=latest_payment.provider if latest_payment else None,
             paymentStatus=latest_payment.status if latest_payment else "pending",
             orderStatus=o.status, createdAt=o.created_at.isoformat(),

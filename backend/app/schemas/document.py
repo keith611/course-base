@@ -10,17 +10,17 @@ class DocumentOut(BaseModel):
     id: str  # uuid, used as the public identifier
     title: str
     description: str | None = None
-    universityId: str
-    universityName: str
+    universityId: str | None
+    universityName: str | None
     categoryId: str
     categoryName: str
-    documentType: str
+    documentType: str | None
     faculty: str | None = None
     course: str
     courseCode: str | None = None
     subject: str | None = None
     country: str | None = None
-    year: int
+    year: int | None
     semester: str | None = None
     price: float
     currency: str
@@ -36,9 +36,10 @@ class DocumentOut(BaseModel):
         preview_url = f"/api/documents/{m.uuid}/preview" if m.preview_file_path else m.preview_url
         return cls(
             id=m.uuid, title=m.title, description=m.description,
-            universityId=str(m.university_id), universityName=m.university.name,
+            universityId=str(m.university_id) if m.university_id is not None else None,
+            universityName=m.university.name if m.university else None,
             categoryId=str(m.category_id), categoryName=m.category.name,
-            documentType=m.document_type.name, faculty=m.faculty,
+            documentType=m.document_type.name if m.document_type else None, faculty=m.faculty,
             course=m.course, courseCode=m.course_code, subject=m.subject,
             country=m.country.name if m.country else None,
             year=m.year, semester=m.semester, price=float(m.price), currency=m.currency,
@@ -75,15 +76,15 @@ class DocumentAdminOut(DocumentOut):
 class DocumentCreate(BaseModel):
     title: str
     description: str | None = None
-    universityId: int
+    universityId: int | None = None
     categoryId: int
-    documentTypeId: int
-    countryId: int
+    documentTypeId: int | None = None
+    countryId: int | None = None
     faculty: str | None = None
     course: str
     courseCode: str | None = None
     subject: str | None = None
-    year: int
+    year: int | None = None
     semester: str | None = None
     price: float
     currency: str = "USD"

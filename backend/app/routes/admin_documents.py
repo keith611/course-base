@@ -112,15 +112,15 @@ def get_document(document_uuid: str, admin: Admin = Depends(get_current_admin), 
 def create_document(
     title: str = Form(...),
     description: str | None = Form(None),
-    universityId: int = Form(...),
+    universityId: int | None = Form(None),
     categoryId: int = Form(...),
-    documentTypeId: int = Form(...),
-    countryId: int = Form(...),
+    documentTypeId: int | None = Form(None),
+    countryId: int | None = Form(None),
     faculty: str | None = Form(None),
     course: str = Form(...),
     courseCode: str | None = Form(None),
     subject: str | None = Form(None),
-    year: int = Form(...),
+    year: int | None = Form(None),
     semester: str | None = Form(None),
     price: float = Form(...),
     currency: str = Form("USD"),
@@ -164,7 +164,7 @@ def create_document(
         raise
 
     doc = Document(
-        title=title, slug=make_slug(title, course, str(year)), description=description,
+        title=title, slug=make_slug(title, course, str(year) if year is not None else None), description=description,
         university_id=universityId, category_id=categoryId, document_type_id=documentTypeId,
         country_id=countryId, faculty=faculty, course=course, course_code=courseCode,
         subject=subject, year=year, semester=semester, price=price, currency=currency,

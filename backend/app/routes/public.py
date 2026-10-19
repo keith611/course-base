@@ -63,7 +63,7 @@ def search_documents(
 
     if q:
         like = f"%{q}%"
-        query = query.join(University).join(Category).filter(
+        query = query.outerjoin(University).join(Category).filter(
             or_(
                 Document.title.ilike(like), Document.course.ilike(like),
                 Document.course_code.ilike(like), Document.subject.ilike(like),

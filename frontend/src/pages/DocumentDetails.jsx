@@ -87,13 +87,13 @@ export default function DocumentDetails() {
       <div className="checkout-layout">
         <div>
           <div className="doc-meta" style={{ marginBottom: 12 }}>
-            <span className="tag">{doc.documentType}</span>
+            {doc.documentType && <span className="tag">{doc.documentType}</span>}
             <span className="tag tag-violet">{doc.categoryName}</span>
-            <span className="tag">{doc.year} · {doc.semester}</span>
+            {(doc.year || doc.semester) && <span className="tag">{[doc.year, doc.semester].filter(Boolean).join(' · ')}</span>}
           </div>
           <h1 style={{ fontSize: 'var(--step-3)' }}>{doc.title}</h1>
           <p className="doc-university" style={{ fontSize: 'var(--step-0)', marginBottom: 24 }}>
-            {doc.universityName} · {doc.course} ({doc.courseCode})
+            {[doc.universityName, doc.course, doc.courseCode && `(${doc.courseCode})`].filter(Boolean).join(' · ')}
           </p>
 
           <h3>About this document</h3>

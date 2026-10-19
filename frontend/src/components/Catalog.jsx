@@ -19,11 +19,11 @@ export function DocumentCard({ doc }) {
       </Link>
       <div className="doc-card-body">
         <div className="doc-meta">
-          <span className="tag">{doc.documentType}</span>
-          <span className="tag tag-violet">{doc.year}</span>
+          {doc.documentType && <span className="tag">{doc.documentType}</span>}
+          {doc.year && <span className="tag tag-violet">{doc.year}</span>}
         </div>
         <h3 className="doc-title">{doc.title}</h3>
-        <div className="doc-university">{doc.universityName} · {doc.courseCode}</div>
+        <div className="doc-university">{[doc.universityName, doc.courseCode].filter(Boolean).join(' · ') || doc.course}</div>
         <RatingSummary rating={doc.ratingAverage} count={doc.reviewCount} compact />
       </div>
       <div className="doc-card-footer">
