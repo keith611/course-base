@@ -8,6 +8,7 @@ admin account. Documents must be added through the admin panel.
 from app.models import Admin, Category, Country, DocumentType, University
 from app.database import Base, SessionLocal, engine
 from app.auth.security import hash_password
+from app.utils.slugify import make_slug
 import os
 import sys
 
