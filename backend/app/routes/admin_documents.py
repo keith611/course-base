@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth.dependencies import get_current_admin
 from app.database import get_db
-from app.models import Admin, Document, DocumentStatus
+from app.models import Admin, Document, DocumentAccess, DocumentReview, DocumentStatus, Order
 from app.schemas.document import DocumentAdminOut, DocumentUpdate
 from app.services.document_preview import DocumentPreviewError, render_pdf_page
 from app.services.storage import delete_private_file, save_private_file
@@ -309,3 +309,32 @@ def delete_document(document_uuid: str, admin: Admin = Depends(get_current_admin
     doc.status = DocumentStatus.archived
     db.commit()
     return {"archived": True}
+
+
+@router.delete("/{document_uuid}/permanent")
+def permanently_delete_document(
+    document_uuid: str,
+    admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    doc = _get_or_404(document_uuid, db)
+    has_orders = db.query(Order.id).filter(Order.document_id == doc.id).first()
+    has_access = db.query(DocumentAccess.id).filter(
+        DocumentAccess.document_id == doc.id
+    ).first()
+    if has_orders or has_access:
+        raise HTTPException(
+            409, "Cannot permanently delete a document with purchase or access history"
+        )
+
+    file_keys = [doc.private_file_path, doc.preview_file_path]
+    db.query(DocumentReview).filter(
+        DocumentReview.document_id == doc.id
+    ).delete(synchronize_session=False)
+    db.delete(doc)
+    db.commit()
+
+    for file_key in file_keys:
+        if file_key:
+            delete_private_file(file_key)
+    return {"deleted": True}
