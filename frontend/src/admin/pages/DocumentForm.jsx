@@ -147,131 +147,150 @@ export default function DocumentForm() {
   if (!loaded) return <div className="admin-page"><div className="skeleton" style={{ height: 300 }} /></div>
 
   return (
-    <div className="admin-page" style={{ maxWidth: 720 }}>
-      <h2 style={{ marginTop: 0 }}>{isEdit ? 'Edit document' : 'Add document'}</h2>
-      {error && <p className="form-error">{error}</p>}
-
-      <form onSubmit={handleSubmit}>
-        <div className="form-field">
-          <label>Title</label>
-          <input required value={form.title} onChange={(e) => set('title', e.target.value)} />
+    <div className="admin-page admin-document-page">
+      <div className="admin-document-heading">
+        <div>
+          <p className="admin-eyebrow">Documents</p>
+          <h2>{isEdit ? 'Edit document' : 'Upload Documents'}</h2>
         </div>
-        <div className="form-field">
-          <label>Description</label>
-          <textarea rows={3} value={form.description} onChange={(e) => set('description', e.target.value)}
-            style={{ width: '100%', padding: 11, border: '1px solid var(--paper-line)', borderRadius: 6, fontFamily: 'var(--font-ui)' }} />
-        </div>
+      </div>
 
-        <div className="grid grid-2">
-          <div className="form-field">
-            <label>University</label>
-            <select required disabled={isEdit} value={form.universityId} onChange={(e) => set('universityId', e.target.value)}>
-              <option value="">Select…</option>
-              {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
+      {error && <p className="form-error admin-document-error" role="alert">{error}</p>}
+
+      <form className="admin-document-form" onSubmit={handleSubmit}>
+        <section className="admin-upload-card" aria-labelledby="document-upload-heading">
+          <div className="admin-upload-card-heading">
+            <h3 id="document-upload-heading">{isEdit ? 'Update your document' : 'Make money from your notes'}</h3>
+            <span>{isEdit ? 'Edit details and replace files' : 'Add a study resource for students'}</span>
           </div>
-          <div className="form-field">
-            <label>Category</label>
-            <select required disabled={isEdit} value={form.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
-              <option value="">Select…</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
-        </div>
-
-        {!isEdit && (
-          <div className="grid grid-2">
+          <div className="admin-upload-card-body">
             <div className="form-field">
-              <label>Document type</label>
-              <select required value={form.documentTypeId} onChange={(e) => set('documentTypeId', e.target.value)}>
-                <option value="">Select…</option>
-                {documentTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              <label className="admin-upload-label" htmlFor="document-title">Document Title <span aria-hidden="true">*</span></label>
+              <input id="document-title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label" htmlFor="document-description">Document Description</label>
+              <textarea id="document-description" rows={10} value={form.description} onChange={(e) => set('description', e.target.value)} />
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label" htmlFor="document-course">Select Course <span aria-hidden="true">*</span></label>
+              <input id="document-course" required value={form.course} onChange={(e) => set('course', e.target.value)} />
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label" htmlFor="document-category">Select Category <span aria-hidden="true">*</span></label>
+              <select id="document-category" required disabled={isEdit} value={form.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
+                <option value="">Select category</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
+
+            <div className="admin-upload-extra-fields">
+              <div className="form-field">
+                <label className="admin-upload-label" htmlFor="document-university">University <span aria-hidden="true">*</span></label>
+                <select id="document-university" required disabled={isEdit} value={form.universityId} onChange={(e) => set('universityId', e.target.value)}>
+                  <option value="">Select university</option>
+                  {universities.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                </select>
+              </div>
+
+              {!isEdit && (
+                <div className="grid grid-2">
+                  <div className="form-field">
+                    <label className="admin-upload-label" htmlFor="document-type">Document Type <span aria-hidden="true">*</span></label>
+                    <select id="document-type" required value={form.documentTypeId} onChange={(e) => set('documentTypeId', e.target.value)}>
+                      <option value="">Select document type</option>
+                      {documentTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-field">
+                    <label className="admin-upload-label" htmlFor="document-country">Country <span aria-hidden="true">*</span></label>
+                    <select id="document-country" required value={form.countryId} onChange={(e) => set('countryId', e.target.value)}>
+                      <option value="">Select country</option>
+                      {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-2">
+                <div className="form-field"><label className="admin-upload-label" htmlFor="document-course-code">Course Code</label><input id="document-course-code" value={form.courseCode} onChange={(e) => set('courseCode', e.target.value)} /></div>
+                <div className="form-field"><label className="admin-upload-label" htmlFor="document-subject">Subject</label><input id="document-subject" value={form.subject} onChange={(e) => set('subject', e.target.value)} /></div>
+              </div>
+              <div className="grid grid-2">
+                <div className="form-field"><label className="admin-upload-label" htmlFor="document-faculty">Faculty</label><input id="document-faculty" value={form.faculty} onChange={(e) => set('faculty', e.target.value)} /></div>
+                <div className="form-field"><label className="admin-upload-label" htmlFor="document-year">Year <span aria-hidden="true">*</span></label><input id="document-year" type="number" required value={form.year} onChange={(e) => set('year', e.target.value)} /></div>
+              </div>
+              <div className="form-field"><label className="admin-upload-label" htmlFor="document-semester">Semester</label><input id="document-semester" value={form.semester} onChange={(e) => set('semester', e.target.value)} /></div>
+            </div>
+
             <div className="form-field">
-              <label>Country</label>
-              <select required value={form.countryId} onChange={(e) => set('countryId', e.target.value)}>
-                <option value="">Select…</option>
-                {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              <label className="admin-upload-label" htmlFor="document-price">Price (USD) <span aria-hidden="true">*</span></label>
+              <div className="admin-price-input">
+                <span aria-hidden="true">$</span>
+                <input id="document-price" type="number" min="0" step="0.01" required value={form.price} onChange={(e) => set('price', e.target.value)} />
+              </div>
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label" htmlFor="document-status">Status</label>
+              <select id="document-status" value={form.status} onChange={(e) => set('status', e.target.value)}>
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+                <option value="unpublished">Unpublished</option>
+                <option value="archived">Archived</option>
               </select>
             </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label">{isEdit ? 'Replace Document File (optional)' : 'Attach File'} {!isEdit && <span aria-hidden="true">*</span>}</label>
+              <UploadDropzone
+                id="document-file"
+                title="Choose a file"
+                hint="PDF, DOC, or DOCX · maximum 25MB"
+                accept=".pdf,.doc,.docx"
+                file={file}
+                Icon={UploadCloud}
+                onFile={handleDocumentFile}
+              />
+            </div>
+
+            {file?.name.toLowerCase().endsWith('.pdf') && (
+              <div className="form-field">
+                <label className="admin-upload-label" htmlFor="cover-page-number">PDF sample page</label>
+                <input id="cover-page-number" type="number" min="1" step="1" required value={coverPage} onChange={(e) => setCoverPage(e.target.value)} />
+                <div className="form-hint">Choose which page from the PDF will appear as the public sample.</div>
+              </div>
+            )}
+
+            <div className="form-field">
+              <label className="admin-upload-label">{isEdit ? 'Title-page preview image (optional)' : 'Title-page preview image'}</label>
+              <UploadDropzone
+                id="title-page-image"
+                title="Choose a preview image"
+                hint="JPG, PNG, or WebP · maximum 5MB"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                file={previewFile}
+                imageUrl={previewImageUrl || savedPreviewUrl}
+                imageAlt="Selected title-page preview"
+                Icon={ImagePlus}
+                onFile={handlePreviewFile}
+              />
+              <div className="form-hint">
+                For PDFs, the selected page is used unless you add an image. DOC and DOCX files need an image preview.
+              </div>
+            </div>
+
+            <div className="admin-form-actions">
+              <button className="btn btn-primary" disabled={submitting}>
+                {submitting ? 'Uploading…' : isEdit ? 'Save changes' : 'Upload Document'}
+                {!submitting && <UploadCloud size={16} />}
+              </button>
+            </div>
           </div>
-        )}
-
-        <div className="grid grid-2">
-          <div className="form-field"><label>Faculty</label><input value={form.faculty} onChange={(e) => set('faculty', e.target.value)} /></div>
-          <div className="form-field"><label>Subject</label><input value={form.subject} onChange={(e) => set('subject', e.target.value)} /></div>
-        </div>
-        <div className="grid grid-2">
-          <div className="form-field"><label>Course</label><input required value={form.course} onChange={(e) => set('course', e.target.value)} /></div>
-          <div className="form-field"><label>Course code</label><input value={form.courseCode} onChange={(e) => set('courseCode', e.target.value)} /></div>
-        </div>
-        <div className="grid grid-3">
-          <div className="form-field"><label>Year</label><input type="number" required value={form.year} onChange={(e) => set('year', e.target.value)} /></div>
-          <div className="form-field"><label>Semester</label><input value={form.semester} onChange={(e) => set('semester', e.target.value)} /></div>
-          <div className="form-field"><label>Price (USD)</label><input type="number" step="0.01" required value={form.price} onChange={(e) => set('price', e.target.value)} /></div>
-        </div>
-
-        <div className="form-field">
-          <label>Status</label>
-          <select value={form.status} onChange={(e) => set('status', e.target.value)}>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="unpublished">Unpublished</option>
-            <option value="archived">Archived</option>
-          </select>
-        </div>
-
-        <div className="form-field">
-          <label>{isEdit ? 'Replace document file (optional)' : 'Document file'}</label>
-          <UploadDropzone
-            id="document-file"
-            title="Drop a document here or browse files"
-            hint="PDF, DOC, or DOCX · maximum 25MB"
-            accept=".pdf,.doc,.docx"
-            file={file}
-            Icon={UploadCloud}
-            onFile={handleDocumentFile}
-          />
-        </div>
-
-        {file?.name.toLowerCase().endsWith('.pdf') && (
-          <div className="form-field">
-            <label htmlFor="cover-page-number">PDF cover page number</label>
-            <input
-              id="cover-page-number"
-              type="number"
-              min="1"
-              step="1"
-              required
-              value={coverPage}
-              onChange={(e) => setCoverPage(e.target.value)}
-            />
-            <div className="form-hint">Choose which page from the PDF will appear as the public sample.</div>
-          </div>
-        )}
-
-        <div className="form-field">
-          <label>Title-page preview image {isEdit ? '(optional)' : ''}</label>
-          <UploadDropzone
-            id="title-page-image"
-            title="Drop a title-page image or browse files"
-            hint="JPG, PNG, or WebP · maximum 5MB"
-            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            file={previewFile}
-            imageUrl={previewImageUrl || savedPreviewUrl}
-            imageAlt="Selected title-page preview"
-            Icon={ImagePlus}
-            onFile={handlePreviewFile}
-          />
-          <div className="form-hint">
-            For PDFs, the selected page is used unless you add an image. DOC and DOCX files need an image preview.
-          </div>
-        </div>
-
-        <button className="btn btn-primary" disabled={submitting}>
-          {submitting ? 'Saving…' : isEdit ? 'Save changes' : 'Create document'}
-        </button>
+        </section>
       </form>
     </div>
   )

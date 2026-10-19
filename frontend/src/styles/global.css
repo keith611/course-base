@@ -1831,6 +1831,167 @@ img {
   max-width: 1100px;
 }
 
+.admin-document-page {
+  max-width: 720px;
+}
+
+.admin-document-heading {
+  margin-bottom: var(--space-4);
+}
+
+.admin-document-heading h2 {
+  margin: 0;
+  color: var(--ink-navy);
+}
+
+.admin-document-heading .admin-eyebrow {
+  margin: 0 0 6px;
+  color: var(--admin-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-document-error {
+  margin-bottom: var(--space-4);
+  padding: 12px 14px;
+  border: 1px solid rgba(191, 75, 69, 0.24);
+  border-radius: var(--radius-sm);
+  background: #FFF6F4;
+}
+
+.admin-document-form {
+  margin: 0;
+}
+
+.admin-upload-card {
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(29, 56, 59, 0.06);
+}
+
+.admin-upload-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 16px;
+  background: #087FBA;
+  color: var(--white);
+}
+
+.admin-upload-card-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-upload-card-heading span {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+}
+
+.admin-upload-card-body {
+  padding: 20px 16px 16px;
+}
+
+.admin-upload-card-body .form-field {
+  margin-bottom: var(--space-4);
+}
+
+.admin-upload-card-body .form-field:last-child {
+  margin-bottom: 0;
+}
+
+.admin-upload-card-body .form-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  padding: 11px 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+.admin-upload-card-body .form-field textarea:focus {
+  border-color: var(--signal-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(46, 128, 109, 0.16);
+}
+
+.admin-upload-card-body .form-field > .admin-upload-label {
+  display: table;
+  width: auto;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #087FBA;
+  color: var(--white);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.admin-upload-card-body .form-field > .admin-upload-label span {
+  color: var(--white);
+}
+
+.admin-upload-card-body .grid {
+  gap: var(--space-3);
+}
+
+.admin-upload-extra-fields {
+  padding: 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-sm);
+  background: #FAFBFC;
+}
+
+.admin-upload-extra-fields .form-field:last-child {
+  margin-bottom: 0;
+}
+
+.admin-price-input {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
+.admin-price-input > span {
+  padding-left: 12px;
+  color: var(--text-muted);
+}
+
+.admin-upload-card-body .admin-price-input input {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.admin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+}
+
+.admin-form-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 190px;
+  background: #168EE0;
+}
+
 .admin-dropzone {
   position: relative;
   overflow: hidden;
