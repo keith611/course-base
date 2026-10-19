@@ -89,6 +89,18 @@ main>.route-transition,
   }
 }
 
+@keyframes catalog-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 h1,
 h2,
 h3,
@@ -558,7 +570,22 @@ img {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--white);
+  animation: catalog-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.grid-3 .doc-card:nth-child(3n + 2),
+.grid-4 .doc-card:nth-child(4n + 2) {
+  animation-delay: 55ms;
+}
+
+.grid-3 .doc-card:nth-child(3n + 3),
+.grid-4 .doc-card:nth-child(4n + 3) {
+  animation-delay: 110ms;
+}
+
+.grid-4 .doc-card:nth-child(4n + 4) {
+  animation-delay: 165ms;
 }
 
 .doc-card:hover {
@@ -1022,7 +1049,20 @@ img {
   padding: var(--space-5);
   text-align: left;
   background: var(--white);
+  animation: catalog-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.grid-4 .uni-card:nth-child(4n + 2) {
+  animation-delay: 55ms;
+}
+
+.grid-4 .uni-card:nth-child(4n + 3) {
+  animation-delay: 110ms;
+}
+
+.grid-4 .uni-card:nth-child(4n + 4) {
+  animation-delay: 165ms;
 }
 
 .uni-card:hover {
@@ -1068,7 +1108,24 @@ img {
   padding: var(--space-4);
   text-align: left;
   background: var(--white);
+  animation: catalog-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.category-pill:nth-child(5n + 2) {
+  animation-delay: 55ms;
+}
+
+.category-pill:nth-child(5n + 3) {
+  animation-delay: 110ms;
+}
+
+.category-pill:nth-child(5n + 4) {
+  animation-delay: 165ms;
+}
+
+.category-pill:nth-child(5n + 5) {
+  animation-delay: 220ms;
 }
 
 .category-pill:hover {
@@ -1920,7 +1977,7 @@ img {
   box-shadow: 0 0 0 3px rgba(46, 128, 109, 0.16);
 }
 
-.admin-upload-card-body .form-field > .admin-upload-label {
+.admin-upload-card-body .form-field>.admin-upload-label {
   display: table;
   width: auto;
   max-width: 100%;
@@ -1933,7 +1990,7 @@ img {
   line-height: 1.35;
 }
 
-.admin-upload-card-body .form-field > .admin-upload-label span {
+.admin-upload-card-body .form-field>.admin-upload-label span {
   color: var(--white);
 }
 
@@ -1946,12 +2003,12 @@ img {
   background: #FAFBFC;
 }
 
-.admin-textbook-panel > strong {
+.admin-textbook-panel>strong {
   color: var(--text-primary);
   font-size: 13px;
 }
 
-.admin-textbook-panel > p {
+.admin-textbook-panel>p {
   margin: -6px 0 0;
   color: var(--text-muted);
   font-size: 12px;
@@ -1967,14 +2024,14 @@ img {
   font-size: 11px;
 }
 
-.admin-textbook-panel > label {
+.admin-textbook-panel>label {
   margin-top: 2px;
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
 }
 
-.admin-textbook-panel > input {
+.admin-textbook-panel>input {
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -2017,7 +2074,7 @@ img {
   background: var(--white);
 }
 
-.admin-price-stepper > button {
+.admin-price-stepper>button {
   display: grid;
   width: 38px;
   height: 40px;
@@ -2028,11 +2085,11 @@ img {
   cursor: pointer;
 }
 
-.admin-price-stepper > button:hover {
+.admin-price-stepper>button:hover {
   background: #F0F6F1;
 }
 
-.admin-price-stepper > span {
+.admin-price-stepper>span {
   padding-left: 10px;
   color: var(--text-muted);
 }
@@ -2550,14 +2607,14 @@ img {
     flex-wrap: wrap;
   }
 
-  .admin-page > form,
+  .admin-page>form,
   .admin-card form {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .admin-page > form > *,
-  .admin-card form > * {
+  .admin-page>form>*,
+  .admin-card form>* {
     width: 100%;
     min-width: 0;
     font-size: 16px;
