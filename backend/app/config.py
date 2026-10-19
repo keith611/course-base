@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -61,11 +62,17 @@ class Settings(BaseSettings):
         return origins
 
     @property
+    def is_production(self) -> bool:
+        return (
+            self.environment.casefold() in {"production", "prod"}
+            or os.environ.get("RENDER", "").casefold() == "true"
+        )
+
+    @property
     def payments_are_mocked(self) -> bool:
         # Payments run in mock mode whenever DEV_MODE is on, OR whenever a
-        # given provider is missing its real credentials — this makes it
-        # impossible to silently "fake succeed" a production payment.
-        return self.dev_mode
+        # hosted production runtime must always use a real provider.
+        return self.dev_mode and not self.is_production
 
 
 @lru_cache

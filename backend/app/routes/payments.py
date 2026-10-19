@@ -3,8 +3,9 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import get_current_customer
 from app.database import get_db
-from app.models import Order, OrderStatus, Payment, PaymentStatus
+from app.models import Customer, Order, OrderStatus, Payment, PaymentStatus
 from app.schemas.order import PaymentCreateRequest, PaymentCreateResponse
 from app.services.email import send_payment_failed, send_purchase_receipt
 from app.services.payments import get_provider
@@ -20,8 +21,14 @@ def _get_order_or_404(order_uuid: str, db: Session) -> Order:
 
 
 @router.post("/payments/create", response_model=PaymentCreateResponse)
-def create_payment(payload: PaymentCreateRequest, db: Session = Depends(get_db)):
+def create_payment(
+    payload: PaymentCreateRequest,
+    db: Session = Depends(get_db),
+    customer: Customer = Depends(get_current_customer),
+):
     order = _get_order_or_404(payload.orderId, db)
+    if order.customer_id != customer.id:
+        raise HTTPException(404, "Order not found")
     if order.status == OrderStatus.paid.value:
         raise HTTPException(409, "This order has already been paid")
 
@@ -81,7 +88,8 @@ def reconcile_order_status(db: Session, order: Order) -> str:
 
     provider = get_provider(payment.provider)
     try:
-        result = provider.check_status(provider_transaction_id=payment.provider_transaction_id)
+        result = provider.check_status(
+            provider_transaction_id=payment.provider_transaction_id)
     except NotImplementedError:
         return order.status  # webhook-driven provider — nothing to poll
 
@@ -93,8 +101,10 @@ def reconcile_order_status(db: Session, order: Order) -> str:
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
         db.commit()
-        access_url = f"{order.customer_email}"  # placeholder; real link sent once access token exists
-        send_purchase_receipt(order.customer_email, order.document.title, float(order.amount), order.currency, access_url)
+        # placeholder; real link sent once access token exists
+        access_url = f"{order.customer_email}"
+        send_purchase_receipt(order.customer_email, order.document.title, float(
+            order.amount), order.currency, access_url)
     elif result.status == "failed":
         order.status = OrderStatus.failed.value
         db.commit()
@@ -116,7 +126,8 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
     body = await request.body()
 
     try:
-        event = provider.verify_webhook(payload=body, headers=dict(request.headers))
+        event = provider.verify_webhook(
+            payload=body, headers=dict(request.headers))
     except NotImplementedError as exc:
         raise HTTPException(501, str(exc)) from exc
     except Exception as exc:
@@ -140,7 +151,8 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
         db.commit()
-        send_purchase_receipt(order.customer_email, order.document.title, float(order.amount), order.currency, order.customer_email)
+        send_purchase_receipt(order.customer_email, order.document.title, float(
+            order.amount), order.currency, order.customer_email)
     elif event["status"] == "failed":
         order.status = OrderStatus.failed.value
         db.commit()

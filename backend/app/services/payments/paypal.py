@@ -11,7 +11,7 @@ from app.services.payments.base import InitiateResult, PaymentProvider, StatusRe
 
 settings = get_settings()
 
-PAYPAL_BASE_URL = "https://api-m.sandbox.paypal.com" if settings.paypal_env == "sandbox" else "https://api-m.paypal.com"
+PAYPAL_BASE_URL = "https://api-m.sandbox.paypal.com" if settings.paypal_env == "sandbox" and not settings.is_production else "https://api-m.paypal.com"
 
 
 class PaypalPaymentProvider(PaymentProvider):
@@ -56,7 +56,8 @@ class PaypalPaymentProvider(PaymentProvider):
         )
         resp.raise_for_status()
         data = resp.json()
-        approval_url = next((l["href"] for l in data.get("links", []) if l.get("rel") == "approve"), None)
+        approval_url = next((l["href"] for l in data.get(
+            "links", []) if l.get("rel") == "approve"), None)
 
         return InitiateResult(
             status="processing",
@@ -76,11 +77,13 @@ class PaypalPaymentProvider(PaymentProvider):
         resp.raise_for_status()
         data = resp.json()
         status = data.get("status")  # CREATED | APPROVED | COMPLETED | VOIDED
-        mapped = {"COMPLETED": "successful", "VOIDED": "failed"}.get(status, "processing")
+        mapped = {"COMPLETED": "successful",
+                  "VOIDED": "failed"}.get(status, "processing")
         return StatusResult(status=mapped, raw=str(data))
 
     def verify_webhook(self, *, payload: bytes, headers: dict) -> dict:
         # Production implementation must call PayPal's
         # /v1/notifications/verify-webhook-signature endpoint with the
         # transmission headers before trusting this payload.
-        raise NotImplementedError("PayPal webhook signature verification requires PAYPAL credentials to be set")
+        raise NotImplementedError(
+            "PayPal webhook signature verification requires PAYPAL credentials to be set")

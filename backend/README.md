@@ -56,11 +56,13 @@ python seed.py
 ```
 
 This creates the catalog metadata (universities, categories, document types)
-and a first admin. No documents are seeded; add documents through the admin
-panel:
+and a first admin. Set a unique password before seeding:
 
-- Email: `admin@coursebase.example`
-- Password: `ChangeMe123!`
+```bash
+SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD="a-unique-password-at-least-12-chars" python seed.py
+```
+
+No documents are seeded; add documents through the admin panel.
 
 Override these via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` env vars
 before running the script, or create additional admins any time with:
@@ -69,8 +71,7 @@ before running the script, or create additional admins any time with:
 python create_admin.py you@example.com "a strong password" "Your Name"
 ```
 
-**Change the seeded admin password (or delete that account) before any
-real deployment.**
+Never use a development password for a deployed admin account.
 
 ### 5. Run
 
@@ -91,27 +92,27 @@ VITE_API_BASE_URL=http://localhost:8000/api
 
 ## Development payment mode
 
-`DEV_MODE=true` (the default) routes every payment through
+`DEV_MODE=true` routes local development payments through
 `MockPaymentProvider`, which always succeeds after a short simulated delay.
-This lets you exercise the full checkout -> payment -> secure access ->
-download flow without any real payment credentials.
+Render deployments are detected independently and never select the mock
+provider, even if `DEV_MODE` is accidentally left enabled.
 
-`DEV_MODE` gates this at the code level (`Settings.payments_are_mocked`),
-not just by convention — when `DEV_MODE=false`, the app always calls the
-real M-Pesa/PayPal/card provider and raises a clear configuration error if
-that provider's credentials are missing, rather than silently marking an
-order as paid.
+`DEV_MODE` gates this at the code level (`Settings.payments_are_mocked`).
+Hosted deployments always call a real provider and fail if credentials are
+missing rather than silently marking an order paid.
 
 ## Enabling real payments
 
-Set `DEV_MODE=false`, then fill in credentials for whichever provider(s)
-you want live:
+Set `ENVIRONMENT=production`, `DEV_MODE=false`, and a unique
+`JWT_SECRET` of at least 32 characters. Configure private object storage
+and fill in credentials for whichever real payment provider(s) you enable:
 
 - **M-Pesa**: `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`,
   `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_URL` (must be a
   publicly reachable HTTPS URL pointing at
-  `POST /api/payments/webhook/mpesa`). M-Pesa confirms via that callback,
-  not by polling.
+  `POST /api/payments/webhook/mpesa`). The callback is confirmed against
+  Daraja's authenticated transaction-status API before it can change order
+  state.
 - **PayPal**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`
   (`sandbox` or `live`).
 - **Card**: `CARD_PROCESSOR_SECRET_KEY`, `CARD_PROCESSOR_WEBHOOK_SECRET`
@@ -119,10 +120,20 @@ you want live:
   uses the processor's hosted fields with the `clientSecret` this API
   returns).
 
-Each adapter's `verify_webhook` currently has a documented TODO for real
-signature verification (`app/services/payments/{mpesa,paypal,card}.py`) —
-implement that with the corresponding SDK before accepting production
-traffic on `/api/payments/webhook/{provider}`.
+PayPal and card webhook signature verification is not implemented; those
+webhook requests are rejected. Do not configure them as payment callbacks
+until verification is implemented. Their status polling uses the provider
+API directly.
+
+## Security operations
+
+- Production mode disables the interactive API docs and local file-serving
+  fallback. Keep `ALLOWED_ORIGINS` limited to the deployed frontend origins.
+- Keep `STORAGE_PROVIDER` set to `s3` or another private object store; never
+  use local storage for deployed customer documents.
+- Rate limiting is not implemented in the app. Apply shared edge or API
+  rate limits to login, registration, password recovery, checkout, and
+  payment endpoints before accepting public traffic.
 
 ## Configuring private storage
 

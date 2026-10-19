@@ -49,8 +49,7 @@ export default function AdminLogin() {
           </button>
         </form>
         <p style={{ fontSize: 'var(--step--1)', marginTop: 20 }}>
-          Uses the seeded account (<code>admin@coursebase.example</code>) until you create your own via
-          <code> python create_admin.py</code> on the backend.
+          Access is limited to provisioned administrator accounts.
         </p>
       </div>
     </div>

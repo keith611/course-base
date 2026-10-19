@@ -58,14 +58,28 @@ def _get_order_or_404(order_uuid: str, db: Session) -> Order:
     return order
 
 
+def _require_order_owner(order: Order, customer: Customer) -> None:
+    if order.customer_id != customer.id:
+        raise HTTPException(404, "Order not found")
+
+
 @router.get("/orders/{order_uuid}", response_model=OrderOut)
-def get_order(order_uuid: str, db: Session = Depends(get_db)):
+def get_order(
+    order_uuid: str,
+    db: Session = Depends(get_db),
+    customer: Customer = Depends(get_current_customer),
+):
     order = _get_order_or_404(order_uuid, db)
+    _require_order_owner(order, customer)
     return OrderOut.from_model(order)
 
 
 @router.post("/orders/{order_uuid}/status", response_model=OrderStatusResponse)
-def get_order_status(order_uuid: str, db: Session = Depends(get_db)):
+def get_order_status(
+    order_uuid: str,
+    db: Session = Depends(get_db),
+    customer: Customer = Depends(get_current_customer),
+):
     """Polled by the frontend after initiating payment. Always re-derives
     status from the order/payment records (and, where the provider supports
     polling, from the provider itself) — never trusts anything the client
@@ -74,18 +88,24 @@ def get_order_status(order_uuid: str, db: Session = Depends(get_db)):
     from app.routes.payments import reconcile_order_status  # local import avoids a circular import at module load
 
     order = _get_order_or_404(order_uuid, db)
+    _require_order_owner(order, customer)
     status = reconcile_order_status(db, order)
     return OrderStatusResponse(orderId=order.uuid, status=status)
 
 
 @router.get("/orders/{order_uuid}/access", response_model=AccessGrantResponse)
-def get_order_access(order_uuid: str, db: Session = Depends(get_db)):
+def get_order_access(
+    order_uuid: str,
+    db: Session = Depends(get_db),
+    customer: Customer = Depends(get_current_customer),
+):
     """Issues (or returns the existing) secure access token for a paid order.
     Only callable once the order's status is 'paid' — set exclusively by
     verified payment confirmation (see routes/payments.py), never by this
     endpoint itself.
     """
     order = _get_order_or_404(order_uuid, db)
+    _require_order_owner(order, customer)
     if order.status != OrderStatus.paid.value:
         raise HTTPException(
             402, "Payment has not been confirmed for this order yet")

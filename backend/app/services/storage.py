@@ -23,7 +23,13 @@ class StorageError(Exception):
 
 
 def _local_path(key: str) -> Path:
-    return LOCAL_STORAGE_ROOT / key
+    root = LOCAL_STORAGE_ROOT.resolve()
+    path = (root / key).resolve()
+    try:
+        path.relative_to(root)
+    except ValueError as error:
+        raise StorageError("Invalid local storage key") from error
+    return path
 
 
 def save_private_file(

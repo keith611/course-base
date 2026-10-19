@@ -3,7 +3,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 class CustomerRegister(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
+    password: str = Field(min_length=12, max_length=72)
     fullName: str | None = Field(default=None, max_length=255)
 
     @field_validator("password")

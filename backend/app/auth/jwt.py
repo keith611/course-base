@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 
 from app.config import get_settings
 
@@ -27,5 +28,5 @@ def decode_access_token(token: str, expected_type: str = "admin_access") -> dict
         if payload.get("type") != expected_type:
             return None
         return payload
-    except JWTError:
+    except PyJWTError:
         return None

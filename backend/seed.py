@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 
 ADMIN_EMAIL = os.environ.get("SEED_ADMIN_EMAIL", "admin@coursebase.example")
-ADMIN_PASSWORD = os.environ.get("SEED_ADMIN_PASSWORD", "ChangeMe123!")
+ADMIN_PASSWORD = os.environ.get("SEED_ADMIN_PASSWORD")
 
 COUNTRIES = [
     ("Kenya", "KE"), ("Uganda", "UG"), ("South Africa", "ZA"),
@@ -46,6 +46,14 @@ def run():
     db = SessionLocal()
     try:
         if db.query(Admin).count() == 0:
+            if (
+                not ADMIN_PASSWORD
+                or len(ADMIN_PASSWORD) < 12
+                or len(ADMIN_PASSWORD.encode("utf-8")) > 72
+            ):
+                raise RuntimeError(
+                    "Set SEED_ADMIN_PASSWORD to a unique 12-character password of at most 72 UTF-8 bytes"
+                )
             db.add(Admin(email=ADMIN_EMAIL, password_hash=hash_password(
                 ADMIN_PASSWORD), full_name="Platform Admin"))
             print(f"Created admin: {ADMIN_EMAIL}")

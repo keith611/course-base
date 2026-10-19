@@ -254,7 +254,10 @@ export async function getOrder(orderId) {
     if (!order) throw new ApiError('Order not found', 404)
     return order
   }
-  return realFetch(`/orders/${orderId}`)
+  const token = getCustomerToken()
+  return realFetch(`/orders/${orderId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
 }
 
 // Called after the payment provider confirms — the mock version simulates the
@@ -275,7 +278,10 @@ export async function confirmOrderAccess(orderId) {
     })
     return { accessToken: token }
   }
-  return realFetch(`/orders/${orderId}/access`)
+  const token = getCustomerToken()
+  return realFetch(`/orders/${orderId}/access`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
 }
 
 export async function getAccess(token) {

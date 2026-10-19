@@ -16,6 +16,11 @@
 
 const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
+const CUSTOMER_TOKEN_KEY = 'coursebase_customer_token'
+
+function getCustomerToken() {
+  return sessionStorage.getItem(CUSTOMER_TOKEN_KEY)
+}
 
 export const PAYMENT_METHODS = [
   { id: 'mpesa', label: 'M-Pesa', hint: 'Pay by phone (STK push)' },
@@ -24,9 +29,13 @@ export const PAYMENT_METHODS = [
 ]
 
 async function postJson(path, body) {
+  const token = getCustomerToken()
   const res = await fetch(`${BASE_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(body),
   })
   if (!res.ok) {

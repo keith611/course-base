@@ -13,12 +13,10 @@ from app.routes import (
     admin_documents,
     admin_purchases,
     admin_reviews,
-    admin_reviews,
     customer_auth,
     orders,
     payments,
     public,
-    reviews,
     reviews,
 )
 
@@ -29,7 +27,17 @@ app = FastAPI(
     title="Coursebase API",
     description="Backend for the Coursebase academic document marketplace.",
     version="0.1.0",
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
+
+if settings.is_production and (
+    len(settings.jwt_secret) < 32
+    or settings.jwt_secret == "change-this-to-a-long-random-string"
+):
+    raise RuntimeError(
+        "Production requires a unique JWT_SECRET of at least 32 characters")
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,13 +55,27 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(status_code=exc.status_code, content={"message": exc.detail})
 
 
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault(
+        "Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if settings.is_production:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "environment": settings.environment, "devMode": settings.dev_mode}
+    return {"status": "ok"}
 
 
 app.include_router(public.router)
-app.include_router(reviews.router)
 app.include_router(reviews.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
@@ -63,6 +85,5 @@ app.include_router(customer_auth.router)
 app.include_router(admin_documents.router)
 app.include_router(admin_catalog.router)
 app.include_router(admin_purchases.router)
-app.include_router(admin_reviews.router)
 app.include_router(admin_reviews.router)
 app.include_router(admin_analytics.router)

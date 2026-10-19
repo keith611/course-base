@@ -76,7 +76,7 @@ def local_storage_fallback(key: str, expires: int):
     active when STORAGE_PROVIDER=local. Never used in production — S3 and
     Supabase Storage generate their own presigned URLs directly.
     """
-    if settings.storage_provider != "local":
+    if settings.is_production or settings.storage_provider != "local":
         raise HTTPException(404, "Not found")
     if time.time() > expires:
         raise HTTPException(410, "This link has expired")

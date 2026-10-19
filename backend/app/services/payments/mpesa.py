@@ -19,7 +19,7 @@ settings = get_settings()
 # Points at the Daraja sandbox while DEV_MODE is on; switch to the
 # production host (api.safaricom.co.ke) once real shortcode/passkey
 # credentials for production are configured.
-DARAJA_BASE_URL = "https://sandbox.safaricom.co.ke" if settings.dev_mode else "https://api.safaricom.co.ke"
+DARAJA_BASE_URL = "https://sandbox.safaricom.co.ke" if not settings.is_production else "https://api.safaricom.co.ke"
 
 
 class MpesaPaymentProvider(PaymentProvider):
@@ -93,28 +93,54 @@ class MpesaPaymentProvider(PaymentProvider):
         )
 
     def check_status(self, *, provider_transaction_id: str) -> StatusResult:
-        # In production, status is normally driven by the callback (see
-        # verify_webhook) rather than polling — this exists as a fallback.
         self._require_config()
-        raise NotImplementedError(
-            "M-Pesa status should be driven by the callback URL "
-            "(POST /api/payments/webhook/mpesa) rather than polling."
+        token = self._get_access_token()
+        timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        password = base64.b64encode(
+            f"{settings.mpesa_shortcode}{settings.mpesa_passkey}{timestamp}".encode()
+        ).decode()
+        response = httpx.post(
+            f"{DARAJA_BASE_URL}/mpesa/stkpushquery/v1/query",
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "BusinessShortCode": settings.mpesa_shortcode,
+                "Password": password,
+                "Timestamp": timestamp,
+                "CheckoutRequestID": provider_transaction_id,
+            },
+            timeout=15,
         )
+        response.raise_for_status()
+        data = response.json()
+        return self._status_from_query(data, provider_transaction_id)
 
     def verify_webhook(self, *, payload: bytes, headers: dict) -> dict:
-        # Daraja callbacks aren't signed the way Stripe/PayPal webhooks are;
-        # verification instead relies on only accepting requests from
-        # Safaricom's published IP ranges and matching the CheckoutRequestID
-        # back to a pending payment record. Implement that network-level
-        # check at the infrastructure layer (e.g. a reverse proxy allowlist)
-        # before this handler is reached.
         import json
 
         body = json.loads(payload)
         result = body.get("Body", {}).get("stkCallback", {})
-        success = result.get("ResultCode") == 0
+        checkout_request_id = result.get("CheckoutRequestID")
+        if not checkout_request_id:
+            raise ValueError("M-Pesa callback is missing CheckoutRequestID")
+        query = self.check_status(provider_transaction_id=checkout_request_id)
         return {
-            "provider_transaction_id": result.get("CheckoutRequestID"),
-            "status": "successful" if success else "failed",
-            "raw": body,
+            "provider_transaction_id": checkout_request_id,
+            "status": query.status,
+            "raw": {"callback": body, "verified_status": query.raw},
         }
+
+    @staticmethod
+    def _status_from_query(data: dict, provider_transaction_id: str) -> StatusResult:
+        if data.get("CheckoutRequestID") != provider_transaction_id:
+            raise ValueError(
+                "M-Pesa status response does not match the transaction")
+        result_code = data.get("ResultCode")
+        if result_code is None:
+            status = "processing"
+        else:
+            try:
+                status = "successful" if int(result_code) == 0 else "failed"
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    "M-Pesa returned an invalid result code") from error
+        return StatusResult(status=status, raw=str(data))
