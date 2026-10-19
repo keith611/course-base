@@ -48,7 +48,7 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new ApiError(body.message || `Request failed (${res.status})`, res.status)
+    throw new ApiError(body.message || body.detail || `Request failed (${res.status})`, res.status)
   }
   if (res.status === 204) return null
   return res.json()
@@ -105,6 +105,10 @@ export function replaceDocumentPreview(uuid, formData) {
 
 export function deleteDocument(uuid) {
   return request(`/admin/documents/${uuid}`, { method: 'DELETE' })
+}
+
+export function permanentlyDeleteDocument(uuid) {
+  return request(`/admin/documents/${uuid}/permanent`, { method: 'DELETE' })
 }
 
 // --- Catalog management ------------------------------------------------------

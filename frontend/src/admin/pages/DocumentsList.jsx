@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Eye, EyeOff, Archive, ImagePlus, Pencil } from 'lucide-react'
+import { Plus, Eye, EyeOff, Archive, ImagePlus, Pencil, Trash2 } from 'lucide-react'
 import * as adminApi from '../adminApi.js'
 
 const STATUS_COLORS = {
@@ -119,6 +119,15 @@ export default function DocumentsList() {
                         <IconButton title="Unpublish" onClick={() => runAction(adminApi.unpublishDocument, d.id)}><EyeOff size={15} /></IconButton>
                       )}
                       <IconButton title="Archive" onClick={() => runAction(adminApi.archiveDocument, d.id)}><Archive size={15} /></IconButton>
+                      <IconButton
+                        title="Delete permanently"
+                        aria-label={`Delete ${d.title} permanently`}
+                        onClick={() => {
+                          if (window.confirm(`Permanently delete "${d.title}"? This cannot be undone.`)) {
+                            runAction(adminApi.permanentlyDeleteDocument, d.id)
+                          }
+                        }}
+                      ><Trash2 size={15} /></IconButton>
                     </div>
                   </td>
                 </tr>
