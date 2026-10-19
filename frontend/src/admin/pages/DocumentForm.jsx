@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ImagePlus, UploadCloud } from 'lucide-react'
+import { ImagePlus, Minus, Plus, Send, ChevronDown, RefreshCw, X } from 'lucide-react'
 import * as adminApi from '../adminApi.js'
 
 const EMPTY = {
   title: '', description: '', universityId: '', categoryId: '', documentTypeId: '', countryId: '',
   faculty: '', course: '', courseCode: '', subject: '', year: new Date().getFullYear(), semester: '',
-  price: '', currency: 'USD', status: 'published', thumbnailUrl: '',
+  price: '1.00', currency: 'USD', status: 'published', thumbnailUrl: '',
 }
 
 export default function DocumentForm() {
@@ -20,6 +20,9 @@ export default function DocumentForm() {
   const [previewImageUrl, setPreviewImageUrl] = useState('')
   const [savedPreviewUrl, setSavedPreviewUrl] = useState('')
   const [coverPage, setCoverPage] = useState('1')
+  const [textbookSearch, setTextbookSearch] = useState('')
+  const [textbookSearchMessage, setTextbookSearchMessage] = useState('')
+  const [keywords, setKeywords] = useState('')
   const [universities, setUniversities] = useState([])
   const [categories, setCategories] = useState([])
   const [documentTypes, setDocumentTypes] = useState([])
@@ -150,7 +153,6 @@ export default function DocumentForm() {
     <div className="admin-page admin-document-page">
       <div className="admin-document-heading">
         <div>
-          <p className="admin-eyebrow">Documents</p>
           <h2>{isEdit ? 'Edit document' : 'Upload Documents'}</h2>
         </div>
       </div>
@@ -161,12 +163,40 @@ export default function DocumentForm() {
         <section className="admin-upload-card" aria-labelledby="document-upload-heading">
           <div className="admin-upload-card-heading">
             <h3 id="document-upload-heading">{isEdit ? 'Update your document' : 'Make money from your notes'}</h3>
-            <span>{isEdit ? 'Edit details and replace files' : 'Add a study resource for students'}</span>
+            <div className="admin-upload-heading-icons" aria-hidden="true">
+              <ChevronDown size={15} />
+              <RefreshCw size={14} />
+              <X size={15} />
+            </div>
           </div>
           <div className="admin-upload-card-body">
             <div className="form-field">
               <label className="admin-upload-label" htmlFor="document-title">Document Title <span aria-hidden="true">*</span></label>
               <input id="document-title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label">Associated Textbook</label>
+              <div className="admin-textbook-panel">
+                <strong>Connect this document to its textbook</strong>
+                <p>If this resource belongs to a textbook, select it below. This helps students discover other resources for the same book.</p>
+                <span className="admin-optional-chip">Optional</span>
+                <label htmlFor="textbook-search">Search for a different book</label>
+                <input
+                  id="textbook-search"
+                  value={textbookSearch}
+                  onChange={(event) => { setTextbookSearch(event.target.value); setTextbookSearchMessage('') }}
+                  placeholder="Search by book title, author or ISBN"
+                />
+                <button
+                  className="admin-textbook-search"
+                  type="button"
+                  onClick={() => setTextbookSearchMessage('Textbook search is a visual preview and is not connected to a book catalog yet.')}
+                >
+                  SEARCH BOOKS
+                </button>
+                {textbookSearchMessage && <p className="admin-preview-note" role="status">{textbookSearchMessage}</p>}
+              </div>
             </div>
 
             <div className="form-field">
@@ -224,37 +254,62 @@ export default function DocumentForm() {
                 <div className="form-field"><label className="admin-upload-label" htmlFor="document-year">Year <span aria-hidden="true">*</span></label><input id="document-year" type="number" required value={form.year} onChange={(e) => set('year', e.target.value)} /></div>
               </div>
               <div className="form-field"><label className="admin-upload-label" htmlFor="document-semester">Semester</label><input id="document-semester" value={form.semester} onChange={(e) => set('semester', e.target.value)} /></div>
-            </div>
-
-            <div className="form-field">
-              <label className="admin-upload-label" htmlFor="document-price">Price (USD) <span aria-hidden="true">*</span></label>
-              <div className="admin-price-input">
-                <span aria-hidden="true">$</span>
-                <input id="document-price" type="number" min="0" step="0.01" required value={form.price} onChange={(e) => set('price', e.target.value)} />
+              <div className="form-field">
+                <label className="admin-upload-label" htmlFor="document-status">Status</label>
+                <select id="document-status" value={form.status} onChange={(e) => set('status', e.target.value)}>
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="unpublished">Unpublished</option>
+                  <option value="archived">Archived</option>
+                </select>
               </div>
             </div>
 
             <div className="form-field">
-              <label className="admin-upload-label" htmlFor="document-status">Status</label>
-              <select id="document-status" value={form.status} onChange={(e) => set('status', e.target.value)}>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="unpublished">Unpublished</option>
-                <option value="archived">Archived</option>
-              </select>
+              <label className="admin-upload-label" htmlFor="document-keywords">
+                Name as many keywords as possible describing your document <span aria-hidden="true">*</span>
+              </label>
+              <input
+                id="document-keywords"
+                value={keywords}
+                onChange={(event) => setKeywords(event.target.value)}
+                placeholder="Separate each keyword with a comma or by pressing Enter"
+              />
+              <div className="form-hint">Keywords are shown for layout preview only and are not saved yet.</div>
+            </div>
+
+            <div className="form-field">
+              <label className="admin-upload-label" htmlFor="document-price">Price <span aria-hidden="true">*</span></label>
+              <div className="admin-price-stepper">
+                <button type="button" aria-label="Decrease price" onClick={() => set('price', Math.max(0, (Number(form.price) || 0) - 0.1).toFixed(2))}>
+                  <Minus size={16} />
+                </button>
+                <span aria-hidden="true">$</span>
+                <input id="document-price" type="number" min="0" step="0.01" required value={form.price} onChange={(e) => set('price', e.target.value)} />
+                <button type="button" aria-label="Increase price" onClick={() => set('price', ((Number(form.price) || 0) + 0.1).toFixed(2))}>
+                  <Plus size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="form-field admin-earnings-field">
+              <label className="admin-upload-label">Earnings per Sale</label>
+              <div className="admin-earnings-preview">Not configured</div>
+              <div className="form-hint">Payout amounts aren’t configured in this admin app.</div>
             </div>
 
             <div className="form-field">
               <label className="admin-upload-label">{isEdit ? 'Replace Document File (optional)' : 'Attach File'} {!isEdit && <span aria-hidden="true">*</span>}</label>
-              <UploadDropzone
+              <input
                 id="document-file"
-                title="Choose a file"
-                hint="PDF, DOC, or DOCX · maximum 25MB"
+                className="admin-native-file-input"
+                type="file"
                 accept=".pdf,.doc,.docx"
-                file={file}
-                Icon={UploadCloud}
-                onFile={handleDocumentFile}
+                aria-label="Choose document file"
+                onChange={(event) => handleDocumentFile(event.target.files[0])}
               />
+              {file && <div className="admin-selected-file">{file.name}</div>}
+              <div className="form-hint">Accepted format: PDF, DOC, or DOCX. Maximum 25MB.</div>
             </div>
 
             {file?.name.toLowerCase().endsWith('.pdf') && (
@@ -286,7 +341,7 @@ export default function DocumentForm() {
             <div className="admin-form-actions">
               <button className="btn btn-primary" disabled={submitting}>
                 {submitting ? 'Uploading…' : isEdit ? 'Save changes' : 'Upload Document'}
-                {!submitting && <UploadCloud size={16} />}
+                {!submitting && <Send size={16} />}
               </button>
             </div>
           </div>
