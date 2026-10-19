@@ -132,6 +132,9 @@ export function listCategories() {
 export function createCategory(payload) {
   return request('/admin/categories', { method: 'POST', body: JSON.stringify(payload) })
 }
+export function importCategories(names) {
+  return request('/admin/categories/import', { method: 'POST', body: JSON.stringify({ names }) })
+}
 export function updateCategory(id, payload) {
   return request(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(payload) })
 }
@@ -151,6 +154,16 @@ export function listDocumentTypes() {
 }
 export function createDocumentType(name) {
   return request(`/admin/document-types?name=${encodeURIComponent(name)}`, { method: 'POST' })
+}
+
+export function listCourses() {
+  return request('/admin/courses')
+}
+export function createCourse(payload) {
+  return request('/admin/courses', { method: 'POST', body: JSON.stringify(payload) })
+}
+export function importCourses(names) {
+  return request('/admin/courses/import', { method: 'POST', body: JSON.stringify({ names }) })
 }
 
 // --- Purchases & analytics -------------------------------------------------

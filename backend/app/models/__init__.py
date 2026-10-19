@@ -1,5 +1,5 @@
 from app.models.admin import Admin
-from app.models.catalog import Category, Country, Document, DocumentStatus, DocumentType, University
+from app.models.catalog import Category, Course, Country, Document, DocumentStatus, DocumentType, University
 from app.models.review import DocumentReview
 from app.models.customer import Customer
 from app.models.order import (
@@ -19,6 +19,7 @@ __all__ = [
     "University",
     "DocumentReview",
     "Category",
+    "Course",
     "DocumentType",
     "Document",
     "DocumentStatus",

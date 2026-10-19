@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CountryOut(BaseModel):
@@ -69,6 +69,20 @@ class CategoryCreate(BaseModel):
     name: str
     description: str | None = None
     imageUrl: str | None = None
+
+
+class CourseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+
+
+class CourseCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+
+
+class CatalogNamesImport(BaseModel):
+    names: list[str] = Field(min_length=1, max_length=2000)
 
 
 class CategoryUpdate(BaseModel):

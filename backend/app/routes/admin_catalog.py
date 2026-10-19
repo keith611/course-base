@@ -3,11 +3,14 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_admin
 from app.database import get_db
-from app.models import Admin, Category, Country, DocumentType, University
+from app.models import Admin, Category, Course, Country, DocumentType, University
 from app.schemas.catalog import (
+    CatalogNamesImport,
     CategoryCreate,
     CategoryOut,
     CategoryUpdate,
+    CourseCreate,
+    CourseOut,
     CountryCreate,
     CountryOut,
     DocumentTypeOut,
@@ -18,6 +21,44 @@ from app.schemas.catalog import (
 from app.utils.slugify import make_slug
 
 router = APIRouter(prefix="/api/admin", tags=["admin-catalog"])
+
+
+# --- Courses ------------------------------------------------------------------
+
+@router.get("/courses", response_model=list[CourseOut])
+def admin_list_courses(admin: Admin = Depends(get_current_admin), db: Session = Depends(get_db)):
+    return db.query(Course).order_by(Course.name).all()
+
+
+@router.post("/courses", response_model=CourseOut)
+def create_course(payload: CourseCreate, admin: Admin = Depends(get_current_admin), db: Session = Depends(get_db)):
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(422, "Course name cannot be blank")
+    existing = db.query(Course).filter(Course.name == name).first()
+    if existing:
+        raise HTTPException(409, "Course already exists")
+    course = Course(name=name)
+    db.add(course)
+    db.commit()
+    db.refresh(course)
+    return course
+
+
+@router.post("/courses/import")
+def import_courses(payload: CatalogNamesImport, admin: Admin = Depends(get_current_admin), db: Session = Depends(get_db)):
+    names = list(dict.fromkeys(name.strip()
+                 for name in payload.names if name.strip()))
+    if any(len(name) > 255 for name in names):
+        raise HTTPException(
+            422, "Course names must be 255 characters or fewer")
+    existing = set(db.query(Course.name).all())
+    existing = {name[0] for name in existing}
+    added = [Course(name=name) for name in names if name not in existing]
+    db.add_all(added)
+    if added:
+        db.commit()
+    return {"created": len(added), "unchanged": len(names) - len(added)}
 
 
 # --- Universities ------------------------------------------------------------
@@ -47,7 +88,8 @@ def update_university(university_id: int, payload: UniversityUpdate, admin: Admi
     if not uni:
         raise HTTPException(404, "University not found")
     data = payload.model_dump(exclude_unset=True)
-    field_map = {"countryId": "country_id", "logoUrl": "logo_url", "imageUrl": "image_url"}
+    field_map = {"countryId": "country_id",
+                 "logoUrl": "logo_url", "imageUrl": "image_url"}
     for key, value in data.items():
         setattr(uni, field_map.get(key, key), value)
     db.commit()
@@ -73,11 +115,42 @@ def admin_list_categories(admin: Admin = Depends(get_current_admin), db: Session
 
 @router.post("/categories", response_model=CategoryOut)
 def create_category(payload: CategoryCreate, admin: Admin = Depends(get_current_admin), db: Session = Depends(get_db)):
-    cat = Category(name=payload.name, slug=make_slug(payload.name), description=payload.description, image_url=payload.imageUrl)
+    cat = Category(name=payload.name, slug=make_slug(payload.name),
+                   description=payload.description, image_url=payload.imageUrl)
     db.add(cat)
     db.commit()
     db.refresh(cat)
     return CategoryOut.from_model(cat)
+
+
+@router.post("/categories/import")
+def import_categories(payload: CatalogNamesImport, admin: Admin = Depends(get_current_admin), db: Session = Depends(get_db)):
+    names = list(dict.fromkeys(name.strip()
+                 for name in payload.names if name.strip()))
+    if any(len(name) > 120 for name in names):
+        raise HTTPException(
+            422, "Category names must be 120 characters or fewer")
+
+    existing_names = {name[0] for name in db.query(Category.name).all()}
+    existing_slugs = {slug[0] for slug in db.query(Category.slug).all()}
+    added = 0
+    for name in names:
+        if name in existing_names:
+            continue
+        slug_base = make_slug(name) or "category"
+        slug = slug_base
+        suffix = 2
+        while slug in existing_slugs:
+            slug = f"{slug_base}-{suffix}"
+            suffix += 1
+        db.add(Category(name=name, slug=slug))
+        existing_names.add(name)
+        existing_slugs.add(slug)
+        added += 1
+
+    if added:
+        db.commit()
+    return {"created": added, "unchanged": len(names) - added}
 
 
 @router.put("/categories/{category_id}", response_model=CategoryOut)

@@ -23,12 +23,14 @@ export default function DocumentForm() {
   const [textbookSearchMessage, setTextbookSearchMessage] = useState('')
   const [keywords, setKeywords] = useState('')
   const [categories, setCategories] = useState([])
+  const [courses, setCourses] = useState([])
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [loaded, setLoaded] = useState(!isEdit)
 
   useEffect(() => {
     adminApi.listCategories().then(setCategories).catch((e) => setError(e.message))
+    adminApi.listCourses().then(setCourses).catch((e) => setError(e.message))
   }, [])
 
   useEffect(() => {
@@ -200,7 +202,10 @@ export default function DocumentForm() {
 
             <div className="form-field">
               <label className="admin-upload-label" htmlFor="document-course">Select Course <span aria-hidden="true">*</span></label>
-              <input id="document-course" required value={form.course} onChange={(e) => set('course', e.target.value)} />
+              <input id="document-course" list="document-course-options" required value={form.course} onChange={(e) => set('course', e.target.value)} />
+              <datalist id="document-course-options">
+                {courses.map((course) => <option key={course.id} value={course.name} />)}
+              </datalist>
             </div>
 
             <div className="form-field">

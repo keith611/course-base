@@ -81,6 +81,15 @@ class DocumentType(Base):
         back_populates="document_type")
 
 
+class Course(Base):
+    __tablename__ = "courses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow)
+
+
 class Document(Base):
     __tablename__ = "documents"
 
@@ -136,7 +145,8 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    university: Mapped["University | None"] = relationship(back_populates="documents")
+    university: Mapped["University | None"] = relationship(
+        back_populates="documents")
     category: Mapped["Category"] = relationship(back_populates="documents")
     document_type: Mapped["DocumentType | None"] = relationship(
         back_populates="documents")
