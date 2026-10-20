@@ -111,6 +111,25 @@ def read_local_file(key: str) -> bytes:
     return path.read_bytes()
 
 
+def read_private_file(key: str) -> bytes:
+    """Read an object from private storage for an authorized API response."""
+    if settings.storage_provider == "local":
+        return read_local_file(key)
+
+    if settings.storage_provider in ("s3", "supabase"):
+        try:
+            result = _s3_client().get_object(
+                Bucket=settings.storage_bucket,
+                Key=key,
+            )
+            return result["Body"].read()
+        except Exception as error:
+            raise StorageError("Could not read private file") from error
+
+    raise StorageError(
+        f"Unsupported storage provider: {settings.storage_provider}")
+
+
 def _s3_client():
     import boto3
 
