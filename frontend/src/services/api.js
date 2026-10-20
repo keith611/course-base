@@ -2,11 +2,8 @@
 // API service layer.
 //
 // Every function here returns the exact shape the FastAPI backend is
-// expected to return (see backend/app/schemas). Right now VITE_USE_MOCK=true
-// routes everything to the in-memory mock dataset with simulated latency, so
-// the whole frontend flow works standalone. Flip VITE_USE_MOCK to "false"
-// and set VITE_API_BASE_URL once the backend is running, and every call
-// below switches to a real fetch() with no changes needed in components.
+// expected to return (see backend/app/schemas). Local development uses the
+// in-memory mock dataset by default; production builds always use the API.
 // ---------------------------------------------------------------------------
 
 import {
@@ -18,10 +15,10 @@ import {
   withNames,
 } from '../data/mockData.js'
 import { getCustomerToken, getStoredCustomer } from './customerAuth.js'
+import { API_BASE_URL, USE_MOCK } from '../config/api.js'
 
-const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
-const API_ORIGIN = new URL(BASE_URL).origin
+const BASE_URL = API_BASE_URL
+const API_ORIGIN = new URL(API_BASE_URL).origin
 const MOCK_REVIEWS_KEY = 'coursebase_mock_document_reviews'
 
 function normalizeDocumentAssets(doc) {

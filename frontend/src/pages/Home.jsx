@@ -11,11 +11,12 @@ export default function Home() {
   const [featured, setFeatured] = useState(null)
   const [recent, setRecent] = useState(null)
   const [categories, setCategories] = useState([])
+  const [categoriesError, setCategoriesError] = useState(false)
 
   useEffect(() => {
     searchDocuments({ sort: 'popular' }).then((r) => setFeatured(r.results.slice(0, 4)))
     searchDocuments({ sort: 'newest' }).then((r) => setRecent(r.results.slice(0, 4)))
-    getCategories().then((c) => setCategories(c.slice(0, 10)))
+    getCategories().then((c) => setCategories(c.slice(0, 10))).catch(() => setCategoriesError(true))
   }, [])
 
   useEffect(() => {
@@ -82,6 +83,7 @@ export default function Home() {
               <p>Find materials organized by subject area.</p>
             </div>
           </div>
+          {categoriesError && <p className="form-error" role="alert">Categories couldn’t be loaded. Please try again later.</p>}
           <div className="category-grid">
             {categories.map((c, index) => <CategoryPill key={c.id} category={c} index={index} />)}
           </div>

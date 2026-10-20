@@ -1,5 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
-const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
+import { API_BASE_URL as BASE_URL, USE_MOCK } from '../config/api.js'
 const TOKEN_KEY = 'coursebase_customer_token'
 const CUSTOMER_KEY = 'coursebase_customer'
 const MOCK_USERS_KEY = 'coursebase_mock_customers'

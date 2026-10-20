@@ -19,11 +19,15 @@ export function Universities() {
 
 export function Categories() {
   const [categories, setCategories] = useState(null)
-  useEffect(() => { getCategories().then(setCategories) }, [])
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    getCategories().then(setCategories).catch(() => setError(true))
+  }, [])
   return (
     <div className="container section">
       <h2>Categories</h2>
       <p>Browse academic resources by subject area.</p>
+      {error && <p className="form-error" role="alert">Categories couldn’t be loaded. Please try again later.</p>}
       <div className="category-grid" style={{ marginTop: 'var(--space-6)' }}>
         {categories?.map((c) => <CategoryPill key={c.id} category={c} />)}
       </div>

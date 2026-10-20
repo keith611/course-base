@@ -14,8 +14,7 @@
 // Frontend code must never hold payment provider secret keys.
 // ---------------------------------------------------------------------------
 
-const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
+import { API_BASE_URL as BASE_URL, USE_MOCK } from '../config/api.js'
 const CUSTOMER_TOKEN_KEY = 'coursebase_customer_token'
 
 function getCustomerToken() {

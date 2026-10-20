@@ -24,13 +24,23 @@ export default function DocumentForm() {
   const [keywords, setKeywords] = useState('')
   const [categories, setCategories] = useState([])
   const [courses, setCourses] = useState([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
+  const [coursesLoading, setCoursesLoading] = useState(true)
+  const [categoriesLoadError, setCategoriesLoadError] = useState('')
+  const [coursesLoadError, setCoursesLoadError] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [loaded, setLoaded] = useState(!isEdit)
 
   useEffect(() => {
-    adminApi.listCategories().then(setCategories).catch((e) => setError(e.message))
-    adminApi.listCourses().then(setCourses).catch((e) => setError(e.message))
+    adminApi.listCategories()
+      .then(setCategories)
+      .catch((e) => setCategoriesLoadError(e.message))
+      .finally(() => setCategoriesLoading(false))
+    adminApi.listCourses()
+      .then(setCourses)
+      .catch((e) => setCoursesLoadError(e.message))
+      .finally(() => setCoursesLoading(false))
   }, [])
 
   useEffect(() => {
@@ -202,10 +212,18 @@ export default function DocumentForm() {
 
             <div className="form-field">
               <label className="admin-upload-label" htmlFor="document-course">Select Course <span aria-hidden="true">*</span></label>
-              <input id="document-course" list="document-course-options" required value={form.course} onChange={(e) => set('course', e.target.value)} />
-              <datalist id="document-course-options">
-                {courses.map((course) => <option key={course.id} value={course.name} />)}
-              </datalist>
+              <select id="document-course" required value={form.course} onChange={(e) => set('course', e.target.value)}>
+                <option value="">Select course</option>
+                {form.course && !courses.some((course) => course.name === form.course) && (
+                  <option value={form.course}>{form.course} (current)</option>
+                )}
+                {courses.map((course) => <option key={course.id} value={course.name}>{course.name}</option>)}
+              </select>
+              {coursesLoading
+                ? <div className="form-hint">Loading course list…</div>
+                : coursesLoadError
+                  ? <p className="form-error" role="alert">Courses couldn’t be loaded: {coursesLoadError}</p>
+                  : <div className="form-hint">{courses.length ? `${courses.length.toLocaleString()} courses available.` : 'No courses are available in the catalog yet.'}</div>}
             </div>
 
             <div className="form-field">
@@ -214,6 +232,11 @@ export default function DocumentForm() {
                 <option value="">Select category</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
+              {categoriesLoading
+                ? <div className="form-hint">Loading categories…</div>
+                : categoriesLoadError
+                  ? <p className="form-error" role="alert">Categories couldn’t be loaded: {categoriesLoadError}</p>
+                  : <div className="form-hint">{categories.length ? `${categories.length.toLocaleString()} categories available.` : 'No categories are available in the catalog yet.'}</div>}
             </div>
 
             <div className="form-field">

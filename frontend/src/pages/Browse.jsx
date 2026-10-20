@@ -9,11 +9,12 @@ export default function Browse() {
   const [results, setResults] = useState(null)
   const [categories, setCategories] = useState([])
   const [documentTypes, setDocumentTypes] = useState([])
+  const [categoryLoadError, setCategoryLoadError] = useState(false)
 
   const filters = useMemo(() => Object.fromEntries(searchParams.entries()), [searchParams])
 
   useEffect(() => {
-    getCategories().then(setCategories)
+    getCategories().then(setCategories).catch(() => setCategoryLoadError(true))
     getDocumentTypes().then(setDocumentTypes)
   }, [])
 
@@ -40,6 +41,7 @@ export default function Browse() {
           defaultValue={filters.q || ''}
           onSubmit={(q) => updateFilters({ ...filters, q })}
         />
+        {categoryLoadError && <p className="form-error" role="alert">Categories couldn’t be loaded, so category filters may be unavailable.</p>}
 
         <div className="browse-layout" style={{ marginTop: 'var(--space-6)' }}>
           <FilterSidebar

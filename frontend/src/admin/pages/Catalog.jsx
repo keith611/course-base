@@ -51,6 +51,7 @@ function CategoriesPanel() {
           style={{ flex: 1, padding: 9, border: '1px solid var(--paper-line)', borderRadius: 6 }} />
         <button className="btn btn-primary btn-sm">Add</button>
       </form>
+      {items && <p className="form-hint">{items.length} categories loaded.</p>}
       <table className="admin-table">
         <thead><tr><th>Name</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
@@ -112,6 +113,9 @@ function CoursesPanel() {
         onChange={(event) => setQuery(event.target.value)}
         style={{ width: '100%', padding: 9, border: '1px solid var(--paper-line)', borderRadius: 6, marginBottom: 8 }}
       />
+      {items && <p className="form-hint">
+        {query.trim() ? `${filteredItems.length} of ${items.length} courses match.` : `${items.length} courses loaded.`}
+      </p>}
       {items && filteredItems.length > visibleItems.length && (
         <p className="form-hint">Showing 100 of {filteredItems.length} matches. Refine your search to see more.</p>
       )}

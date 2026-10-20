@@ -6,10 +6,9 @@ document access.
 
 ## Status
 
-This is the **frontend-first** build of the project. It runs fully
-standalone against an in-memory mock dataset (`src/data/mockData.js`) via
-the mock mode in `src/services/api.js` — no backend required to explore the
-UI and flow.
+The frontend uses the in-memory mock dataset (`src/data/mockData.js`) by
+default during local development. Production builds use the FastAPI backend;
+the default production API is the Coursebase Render service.
 
 Pages implemented: Home, Browse (search + filters), Document details
 (with limited preview), Checkout, Payment processing, Payment
@@ -33,17 +32,19 @@ npm run dev
 
 Then open the printed local URL (default `http://localhost:5173`).
 
-## Switching from mock data to the real backend
+## API configuration
 
-Once the backend is running:
+For local development, mock data is enabled by default. To use a local backend:
 
 1. Set `VITE_USE_MOCK=false` in `.env`.
-2. Set `VITE_API_BASE_URL` to the backend's URL (default assumes
+2. Set `VITE_API_BASE_URL` to the backend URL, including `/api` (usually
    `http://localhost:8000/api`).
 
-No component code needs to change — `src/services/api.js` and
-`src/services/payments.js` are the only files that talk to the network,
-and both already contain the real `fetch()` calls behind the mock switch.
+Production builds always use the backend, even if `VITE_USE_MOCK=true` is set.
+They use `VITE_API_BASE_URL` when configured, otherwise the Render service URL
+in `src/config/api.js`. If the API host changes, update the frontend's
+Content-Security-Policy `connect-src` in `vercel.json` and the backend's
+`ALLOWED_ORIGINS` setting to include the deployed frontend origin.
 
 ## Payment methods
 
