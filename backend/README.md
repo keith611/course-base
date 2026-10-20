@@ -220,12 +220,14 @@ create_admin.py                           CLI to create additional admins
 
 Document uploads generate JPEG previews of up to the first three pages.
 PDF files are rendered directly. DOC and DOCX files are converted with
-LibreOffice first, so set the Render service root directory to `backend` and
-use `bash render_build.sh` as its build command. Keep the service's existing
-start command and environment variables.
+LibreOffice first. The Render native Python build environment can't install
+LibreOffice through `apt`, so deploy this service using the Docker runtime:
+set the service root directory to `backend`, then select Docker as its
+runtime. Render will build `backend/Dockerfile`, which installs LibreOffice
+inside the image along with the Python dependencies.
 
-Apply the new database migration before the updated API starts serving
-traffic (`alembic upgrade head` from the `backend` directory, using the
-production database URL). Existing documents keep their current preview;
-replace their file in the admin panel to regenerate previews for up to three
-pages.
+The container runs `alembic upgrade head` before starting the API, so the
+preview-page database migration is applied before the service accepts
+requests. Keep the existing environment variables. Existing documents keep
+their current preview; replace their file in the admin panel to regenerate
+previews for up to three pages.
