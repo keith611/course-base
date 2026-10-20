@@ -63,7 +63,13 @@ export default function Home() {
               ))}
             </div>
             <div className="hero-ctas">
-              <button className="btn btn-primary" onClick={() => navigate('/browse')}>Browse documents</button>
+              <button className="btn hero-browse-secondary" onClick={() => navigate('/browse')}>Browse documents</button>
+            </div>
+            <div className="hero-trust-row" aria-label="Purchase information">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>Page previews where available</span>
+              <span className="hero-trust-separator" aria-hidden="true">·</span>
+              <span>Secure access after verified payment</span>
             </div>
           </div>
           <div className="hero-image">
