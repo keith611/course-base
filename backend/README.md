@@ -215,3 +215,17 @@ create_admin.py                           CLI to create additional admins
 - Put this behind HTTPS — required for real PayPal/card/M-Pesa callbacks.
 - Complete the webhook signature verification TODOs mentioned above before
   accepting real payment webhooks.
+
+### Automatic document previews on Render
+
+Document uploads generate JPEG previews of up to the first three pages.
+PDF files are rendered directly. DOC and DOCX files are converted with
+LibreOffice first, so set the Render service root directory to `backend` and
+use `bash render_build.sh` as its build command. Keep the service's existing
+start command and environment variables.
+
+Apply the new database migration before the updated API starts serving
+traffic (`alembic upgrade head` from the `backend` directory, using the
+production database URL). Existing documents keep their current preview;
+replace their file in the admin panel to regenerate previews for up to three
+pages.

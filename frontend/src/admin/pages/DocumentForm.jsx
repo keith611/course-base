@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ImagePlus, Minus, Plus, Send, ChevronDown, RefreshCw, X } from 'lucide-react'
+import { Minus, Plus, Send, ChevronDown, RefreshCw, X } from 'lucide-react'
 import * as adminApi from '../adminApi.js'
 
 const EMPTY = {
@@ -15,10 +15,6 @@ export default function DocumentForm() {
 
   const [form, setForm] = useState(EMPTY)
   const [file, setFile] = useState(null)
-  const [previewFile, setPreviewFile] = useState(null)
-  const [previewImageUrl, setPreviewImageUrl] = useState('')
-  const [savedPreviewUrl, setSavedPreviewUrl] = useState('')
-  const [coverPage, setCoverPage] = useState('1')
   const [textbookSearch, setTextbookSearch] = useState('')
   const [textbookSearchMessage, setTextbookSearchMessage] = useState('')
   const [keywords, setKeywords] = useState('')
@@ -51,20 +47,9 @@ export default function DocumentForm() {
         price: d.price, currency: d.currency,
         status: d.status, thumbnailUrl: d.thumbnailUrl || '',
       })
-      setSavedPreviewUrl(d.previewUrl || d.thumbnailUrl || '')
       setLoaded(true)
     }).catch((e) => setError(e.message))
   }, [id])
-
-  useEffect(() => {
-    if (!previewFile) {
-      setPreviewImageUrl('')
-      return
-    }
-    const objectUrl = URL.createObjectURL(previewFile)
-    setPreviewImageUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [previewFile])
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
@@ -81,23 +66,6 @@ export default function DocumentForm() {
     }
     setError('')
     setFile(selectedFile)
-    setPreviewFile(null)
-    setCoverPage('1')
-  }
-
-  const handlePreviewFile = (selectedFile) => {
-    if (!selectedFile) return
-    const extension = selectedFile.name.split('.').pop().toLowerCase()
-    if (!['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
-      setError('Choose a JPG, PNG, or WebP image for the title-page preview.')
-      return
-    }
-    if (selectedFile.size > 5 * 1024 * 1024) {
-      setError('Preview images must be 5MB or smaller.')
-      return
-    }
-    setError('')
-    setPreviewFile(selectedFile)
   }
 
   const handleSubmit = async (e) => {
@@ -112,12 +80,8 @@ export default function DocumentForm() {
           currency: form.currency, status: form.status, thumbnailUrl: form.thumbnailUrl,
         })
         if (file) await adminApi.replaceDocumentFile(id, buildFileForm())
-        else if (previewFile) await adminApi.replaceDocumentPreview(id, buildPreviewForm())
       } else {
         if (!file) throw new Error('Please attach the document file (PDF, DOC or DOCX).')
-        if (!file.name.toLowerCase().endsWith('.pdf') && !previewFile) {
-          throw new Error('Please attach an image title-page preview for DOC or DOCX files.')
-        }
         await adminApi.createDocument(buildCreateForm())
       }
       navigate('/admin/documents')
@@ -131,14 +95,6 @@ export default function DocumentForm() {
   const buildFileForm = () => {
     const fd = new FormData()
     fd.append('file', file)
-    fd.append('coverPage', coverPage)
-    if (previewFile) fd.append('previewFile', previewFile)
-    return fd
-  }
-
-  const buildPreviewForm = () => {
-    const fd = new FormData()
-    fd.append('previewFile', previewFile)
     return fd
   }
 
@@ -148,8 +104,6 @@ export default function DocumentForm() {
       if (v !== '') fd.append(k, v)
     })
     fd.append('file', file)
-    fd.append('coverPage', coverPage)
-    if (previewFile) fd.append('previewFile', previewFile)
     return fd
   }
 
@@ -283,33 +237,7 @@ export default function DocumentForm() {
                 onChange={(event) => handleDocumentFile(event.target.files[0])}
               />
               {file && <div className="admin-selected-file">{file.name}</div>}
-              <div className="form-hint">Accepted format: PDF, DOC, or DOCX. Maximum 25MB.</div>
-            </div>
-
-            {file?.name.toLowerCase().endsWith('.pdf') && (
-              <div className="form-field">
-                <label className="admin-upload-label" htmlFor="cover-page-number">PDF sample page</label>
-                <input id="cover-page-number" type="number" min="1" step="1" required value={coverPage} onChange={(e) => setCoverPage(e.target.value)} />
-                <div className="form-hint">Choose which page from the PDF will appear as the public sample.</div>
-              </div>
-            )}
-
-            <div className="form-field">
-              <label className="admin-upload-label">{isEdit ? 'Title-page preview image (optional)' : 'Title-page preview image'}</label>
-              <UploadDropzone
-                id="title-page-image"
-                title="Choose a preview image"
-                hint="JPG, PNG, or WebP · maximum 5MB"
-                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                file={previewFile}
-                imageUrl={previewImageUrl || savedPreviewUrl}
-                imageAlt="Selected title-page preview"
-                Icon={ImagePlus}
-                onFile={handlePreviewFile}
-              />
-              <div className="form-hint">
-                For PDFs, the selected page is used unless you add an image. DOC and DOCX files need an image preview.
-              </div>
+              <div className="form-hint">Accepted format: PDF, DOC, or DOCX. Maximum 25MB. The first three pages are prepared automatically for the public preview.</div>
             </div>
 
             <div className="admin-form-actions">
@@ -321,46 +249,6 @@ export default function DocumentForm() {
           </div>
         </section>
       </form>
-    </div>
-  )
-}
-
-function UploadDropzone({ id, title, hint, accept, file, imageUrl, imageAlt, Icon, onFile }) {
-  const [dragging, setDragging] = useState(false)
-
-  const receiveFile = (event) => {
-    event.preventDefault()
-    setDragging(false)
-    onFile(event.dataTransfer.files[0])
-  }
-
-  return (
-    <div
-      className={`admin-dropzone ${dragging ? 'is-dragging' : ''} ${file ? 'has-file' : ''}`}
-      onDragEnter={(event) => { event.preventDefault(); setDragging(true) }}
-      onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false)
-      }}
-      onDrop={receiveFile}
-    >
-      <input
-        id={id}
-        className="admin-dropzone-input"
-        type="file"
-        accept={accept}
-        aria-label={title}
-        onChange={(event) => onFile(event.target.files[0])}
-      />
-      <label className="admin-dropzone-target" htmlFor={id}>
-        {imageUrl
-          ? <img className="admin-dropzone-image" src={imageUrl} alt={imageAlt} />
-          : <span className="admin-dropzone-icon"><Icon size={22} /></span>}
-        <span className="admin-dropzone-copy">
-          <strong>{file?.name || title}</strong>
-          <span>{hint}</span>
-        </span>
-      </label>
     </div>
   )
 }

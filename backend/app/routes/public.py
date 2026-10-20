@@ -124,6 +124,29 @@ def get_document_preview(document_uuid: str, db: Session = Depends(get_db)):
         Document.uuid == document_uuid,
         Document.status == DocumentStatus.published,
     ).first()
-    if not doc or not doc.preview_file_path:
+    preview_paths = []
+    if doc:
+        preview_paths = doc.preview_page_paths or (
+            [doc.preview_file_path] if doc.preview_file_path else [])
+    if not doc or not preview_paths:
         raise HTTPException(404, "Document preview not found")
-    return RedirectResponse(generate_signed_url(doc.preview_file_path))
+    return RedirectResponse(generate_signed_url(preview_paths[0]))
+
+
+@router.get("/documents/{document_uuid}/preview/{page_number}")
+def get_document_preview_page(
+    document_uuid: str,
+    page_number: int,
+    db: Session = Depends(get_db),
+):
+    doc = db.query(Document).filter(
+        Document.uuid == document_uuid,
+        Document.status == DocumentStatus.published,
+    ).first()
+    preview_paths = []
+    if doc:
+        preview_paths = doc.preview_page_paths or (
+            [doc.preview_file_path] if doc.preview_file_path else [])
+    if not doc or page_number < 1 or page_number > len(preview_paths):
+        raise HTTPException(404, "Document preview page not found")
+    return RedirectResponse(generate_signed_url(preview_paths[page_number - 1]))

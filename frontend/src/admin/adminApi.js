@@ -99,10 +99,6 @@ export function replaceDocumentFile(uuid, formData) {
   return request(`/admin/documents/${uuid}/replace-file`, { method: 'POST', body: formData })
 }
 
-export function replaceDocumentPreview(uuid, formData) {
-  return request(`/admin/documents/${uuid}/replace-preview`, { method: 'POST', body: formData })
-}
-
 export function deleteDocument(uuid) {
   return request(`/admin/documents/${uuid}`, { method: 'DELETE' })
 }

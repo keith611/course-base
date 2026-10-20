@@ -13,7 +13,7 @@ export function DocumentCard({ doc }) {
       <Link to={`/documents/${doc.id}`} className="doc-card-cover" aria-label={`Open ${doc.title}`}>
         <div className="doc-card-thumb">
           {doc.thumbnailUrl
-            ? <img src={doc.thumbnailUrl} alt={`Title page preview of ${doc.title}`} />
+            ? <img src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
             : <FileText size={38} strokeWidth={1.4} />}
         </div>
       </Link>

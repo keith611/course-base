@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Eye, EyeOff, Archive, ImagePlus, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Eye, EyeOff, Archive, Pencil, Trash2 } from 'lucide-react'
 import * as adminApi from '../adminApi.js'
 
 const STATUS_COLORS = {
@@ -69,7 +69,7 @@ export default function DocumentsList() {
           style={{ padding: '9px 12px', border: '1px solid var(--paper-line)', borderRadius: 6 }}
         >
           <option value="">All previews</option>
-          <option value="missing">Missing cover</option>
+          <option value="missing">Missing preview</option>
         </select>
         <button className="btn btn-ghost" type="submit">Search</button>
       </form>
@@ -107,11 +107,6 @@ export default function DocumentsList() {
                   <td>{d.purchaseCount}</td>
                   <td>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                      {!hasPreview && (
-                        <Link className="admin-add-preview" to={`/admin/documents/${d.id}`} title="Upload a title-page image">
-                          <ImagePlus size={15} /> Add cover
-                        </Link>
-                      )}
                       <IconButton title="Edit" onClick={() => window.location.assign(`/admin/documents/${d.id}`)}><Pencil size={15} /></IconButton>
                       {d.status !== 'published' ? (
                         <IconButton title="Publish" onClick={() => runAction(adminApi.publishDocument, d.id)}><Eye size={15} /></IconButton>

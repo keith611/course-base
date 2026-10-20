@@ -11,7 +11,7 @@ const QUESTIONS = [
   },
   {
     question: 'Can I preview a document before buying?',
-    answer: "Yes. Every document page shows a title-page preview so you can inspect the document before you buy.",
+    answer: "Yes. Document pages show up to three automatically generated page previews so you can inspect the document before you buy.",
   },
   {
     question: 'What if I lose my download link?',

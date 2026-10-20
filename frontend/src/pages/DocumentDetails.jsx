@@ -81,6 +81,9 @@ export default function DocumentDetails() {
   }
 
   const isInCart = items.some((item) => String(item.id) === String(doc.id))
+  const previewPages = doc.previewUrls?.length
+    ? doc.previewUrls
+    : doc.previewUrl ? [doc.previewUrl] : []
 
   return (
     <div className="container section">
@@ -101,15 +104,26 @@ export default function DocumentDetails() {
 
           <h3>Preview</h3>
           <div className="document-preview">
-            {doc.previewUrl ? (
-              <img src={doc.previewUrl} alt={`First page preview of ${doc.title}`} />
+            {previewPages.length ? (
+              <div className="document-preview-pages">
+                {previewPages.map((previewUrl, index) => (
+                  <figure key={previewUrl}>
+                    <img src={previewUrl} alt={`Page ${index + 1} preview of ${doc.title}`} loading="lazy" />
+                    <figcaption>Page {index + 1}</figcaption>
+                  </figure>
+                ))}
+              </div>
             ) : (
               <div className="document-preview-empty">
                 <FileText size={40} strokeWidth={1.5} />
-                <p>A title-page preview is not available for this document yet.</p>
+                <p>A document preview is not available yet.</p>
               </div>
             )}
-            <p className="document-preview-caption">Page 1 preview · full document available after purchase</p>
+            {previewPages.length > 0 && (
+              <p className="document-preview-caption">
+                Previewing the first {previewPages.length} {previewPages.length === 1 ? 'page' : 'pages'} · full document available after purchase
+              </p>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--text-muted)', fontSize: 'var(--step--1)' }}>

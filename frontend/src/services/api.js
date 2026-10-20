@@ -29,6 +29,7 @@ function normalizeDocumentAssets(doc) {
     ...doc,
     thumbnailUrl: normalizeUrl(doc.thumbnailUrl),
     previewUrl: normalizeUrl(doc.previewUrl),
+    previewUrls: Array.isArray(doc.previewUrls) ? doc.previewUrls.map(normalizeUrl) : [],
   }
 }
 

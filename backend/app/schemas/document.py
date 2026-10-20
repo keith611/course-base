@@ -28,12 +28,20 @@ class DocumentOut(BaseModel):
     reviewCount: int
     thumbnailUrl: str | None = None
     previewUrl: str | None = None
+    previewUrls: list[str]
+    previewPageCount: int
     status: str
     purchaseCount: int
 
     @classmethod
     def from_model(cls, m):
-        preview_url = f"/api/documents/{m.uuid}/preview" if m.preview_file_path else m.preview_url
+        preview_paths = m.preview_page_paths or (
+            [m.preview_file_path] if m.preview_file_path else [])
+        preview_urls = [
+            f"/api/documents/{m.uuid}/preview/{page_number}"
+            for page_number in range(1, len(preview_paths) + 1)
+        ]
+        preview_url = preview_urls[0] if preview_urls else m.preview_url
         return cls(
             id=m.uuid, title=m.title, description=m.description,
             universityId=str(m.university_id) if m.university_id is not None else None,
@@ -45,6 +53,7 @@ class DocumentOut(BaseModel):
             year=m.year, semester=m.semester, price=float(m.price), currency=m.currency,
             ratingAverage=float(m.rating_average or 0), reviewCount=m.review_count,
             thumbnailUrl=m.thumbnail_url or preview_url, previewUrl=preview_url,
+            previewUrls=preview_urls, previewPageCount=len(preview_urls),
             status=m.status.value if hasattr(m.status, "value") else m.status,
             purchaseCount=m.purchase_count,
         )

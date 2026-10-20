@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, JSON, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -128,6 +128,7 @@ class Document(Base):
     thumbnail_url: Mapped[str] = mapped_column(String(500), nullable=True)
     preview_url: Mapped[str] = mapped_column(String(500), nullable=True)
     preview_file_path: Mapped[str] = mapped_column(String(500), nullable=True)
+    preview_page_paths: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     # Private storage key/path — never served directly, only via signed URLs.
     private_file_path: Mapped[str] = mapped_column(String(500), nullable=False)
     original_filename: Mapped[str] = mapped_column(String(255), nullable=True)
