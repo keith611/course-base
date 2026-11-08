@@ -141,19 +141,33 @@ Default (`STORAGE_PROVIDER=local`) writes uploaded files to
 `./storage_data` and serves them through a dev-only signed-URL stand-in.
 **Never use `local` in production.**
 
-For Supabase Storage or any S3-compatible bucket, set:
+### Supabase Storage on Render
+
+Create a **private** bucket in Supabase Storage and enable its S3 protocol.
+In the Render backend service's Environment settings, set:
 
 ```
-STORAGE_PROVIDER=s3
-STORAGE_BUCKET=your-bucket-name
-S3_ENDPOINT_URL=...        # Supabase project storage endpoint, or blank for AWS S3
-S3_ACCESS_KEY_ID=...
-S3_SECRET_ACCESS_KEY=...
-S3_REGION=...
+STORAGE_PROVIDER=supabase
+STORAGE_BUCKET=your-private-bucket-name
+S3_ENDPOINT_URL=https://your-project-ref.supabase.co/storage/v1/s3
+S3_ACCESS_KEY_ID=your-supabase-s3-access-key
+S3_SECRET_ACCESS_KEY=your-supabase-s3-secret-key
+S3_REGION=us-east-1
 ```
 
-Documents are always fetched through `generate_signed_url()` — the storage
-key itself is never exposed to the frontend.
+Use the S3 access key and secret from Supabase Storage settings, not the
+Supabase `anon` or `service_role` API key. Keep the bucket private; the API
+uses short-lived signed URLs for previews and paid downloads. After saving
+the Render environment values and waiting for the backend to redeploy,
+replace/re-upload each existing document through the admin panel so its
+document and preview files are copied into Supabase. Existing local storage
+files are not automatically transferred, and Render's local filesystem is
+not durable across deploys.
+
+For AWS S3 or another S3-compatible storage, set `STORAGE_PROVIDER=s3`,
+the bucket, endpoint (blank for AWS), credentials, and region for that
+provider. Documents are always fetched through `generate_signed_url()` —
+the storage key itself is never exposed to the frontend.
 
 ## Configuring email
 
