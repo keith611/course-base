@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { Check, FileText, Lock, ShieldCheck, ShoppingCart } from 'lucide-react'
+import { Check, FileText, Lock, ShieldCheck, ShoppingCart, X } from 'lucide-react'
 import { getDocument } from '../services/api.js'
 import { getDocumentReviews, submitDocumentReview } from '../services/api.js'
 import { useCart } from '../contexts/CartContext.jsx'
@@ -22,6 +22,23 @@ export default function DocumentDetails() {
   const [reviewError, setReviewError] = useState('')
   const [submittingReview, setSubmittingReview] = useState(false)
   const [error, setError] = useState(null)
+  const [activePreview, setActivePreview] = useState(null)
+
+  useEffect(() => {
+    if (!activePreview) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setActivePreview(null)
+    }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [activePreview])
 
   useEffect(() => {
     setDoc(null)
@@ -108,7 +125,14 @@ export default function DocumentDetails() {
               <div className="document-preview-pages">
                 {previewPages.map((previewUrl, index) => (
                   <figure key={previewUrl}>
-                    <img src={previewUrl} alt={`Page ${index + 1} preview of ${doc.title}`} loading="lazy" />
+                    <button
+                      className="document-preview-open"
+                      type="button"
+                      onClick={() => setActivePreview({ url: previewUrl, page: index + 1 })}
+                      aria-label={`View page ${index + 1} preview larger`}
+                    >
+                      <img src={previewUrl} alt={`Page ${index + 1} preview of ${doc.title}`} loading="lazy" />
+                    </button>
                     <figcaption>Page {index + 1}</figcaption>
                   </figure>
                 ))}
@@ -208,6 +232,37 @@ export default function DocumentDetails() {
           </p>
         </div>
       </div>
+
+      {activePreview && (
+        <div
+          className="document-preview-lightbox"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setActivePreview(null)
+          }}
+        >
+          <div
+            className="document-preview-lightbox-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Page ${activePreview.page} preview`}
+          >
+            <button
+              className="document-preview-lightbox-close"
+              type="button"
+              onClick={() => setActivePreview(null)}
+              aria-label="Close preview"
+            >
+              <X size={22} />
+            </button>
+            <img
+              src={activePreview.url}
+              alt={`Enlarged page ${activePreview.page} preview of ${doc.title}`}
+            />
+            <p>Page {activePreview.page} · Preview only</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
