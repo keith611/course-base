@@ -4,7 +4,7 @@
 // The frontend never decides whether a payment succeeded — it only starts a
 // payment attempt and then polls the backend's order status. The backend is
 // the source of truth, because only the backend can verify the payment with
-// the provider directly (M-Pesa STK callback, PayPal capture, card webhook).
+// the provider directly (card processor confirmation).
 //
 // This file exists so pages (Checkout, PaymentProcessing) call one
 // `initiatePayment()` function without knowing which provider is behind it.
@@ -22,8 +22,6 @@ function getCustomerToken() {
 }
 
 export const PAYMENT_METHODS = [
-  { id: 'mpesa', label: 'M-Pesa', hint: 'Pay by phone (STK push)' },
-  { id: 'paypal', label: 'PayPal', hint: 'Pay with your PayPal balance or bank' },
   { id: 'card', label: 'Visa / Mastercard', hint: 'Pay by debit or credit card' },
 ]
 
@@ -53,35 +51,12 @@ const mockProvider = {
     await delay(900)
     // Mock mode always succeeds so the full flow (order -> access -> download)
     // can be exercised without real credentials. It never marks an order paid
-    // client-side in production mode — see cardProvider/paypalProvider/mpesaProvider.
+    // client-side in production mode — see cardProvider.
     return { orderId, status: 'processing', providerRef: `MOCK-${Date.now()}` }
   },
   async pollStatus({ orderId }) {
     await delay(600)
     return { orderId, status: 'successful' }
-  },
-}
-
-// M-Pesa: backend triggers an STK push to the phone number and the frontend
-// polls order status while the customer confirms on their handset.
-const mpesaProvider = {
-  async initiate({ orderId, meta }) {
-    return postJson('/payments/create', { orderId, provider: 'mpesa', phone: meta?.phone })
-  },
-  async pollStatus({ orderId }) {
-    return postJson(`/orders/${orderId}/status`, {})
-  },
-}
-
-// PayPal: backend creates a PayPal order; frontend redirects to the approval
-// URL PayPal returns, then the backend captures payment on return/webhook.
-const paypalProvider = {
-  async initiate({ orderId }) {
-    return postJson('/payments/create', { orderId, provider: 'paypal' })
-    // Expected response includes `approvalUrl` to redirect the customer to.
-  },
-  async pollStatus({ orderId }) {
-    return postJson(`/orders/${orderId}/status`, {})
   },
 }
 
@@ -98,7 +73,7 @@ const cardProvider = {
   },
 }
 
-const PROVIDERS = { mpesa: mpesaProvider, paypal: paypalProvider, card: cardProvider }
+const PROVIDERS = { card: cardProvider }
 
 export async function initiatePayment({ orderId, amount, method, meta }) {
   if (USE_MOCK) return mockProvider.initiate({ orderId, amount, method, meta })

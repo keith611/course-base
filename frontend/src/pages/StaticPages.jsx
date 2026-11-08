@@ -70,7 +70,7 @@ export function Privacy() {
     <StaticPage title="Privacy policy">
       <p>We collect the email address you provide at checkout to deliver your purchase, send receipts, and allow
       purchase recovery. We do not sell your personal data.</p>
-      <p>Payment details are processed directly by our payment providers (M-Pesa, PayPal, card processors) —
+      <p>Payment details are processed directly by our card processor —
       Coursebase does not store your card or mobile money credentials.</p>
     </StaticPage>
   )

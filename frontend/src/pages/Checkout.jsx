@@ -12,8 +12,7 @@ export default function Checkout() {
   const { customer } = useCustomerAuth()
 
   const [doc, setDoc] = useState(null)
-  const [method, setMethod] = useState('mpesa')
-  const [phone, setPhone] = useState('')
+  const method = 'card'
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => { getDocument(id).then(setDoc) }, [id])
@@ -23,7 +22,7 @@ export default function Checkout() {
     setSubmitting(true)
     try {
       const order = await createOrder({ documentId: id })
-      navigate(`/pay/${order.id}`, { state: { method, phone } })
+      navigate(`/pay/${order.id}`, { state: { method } })
     } catch (err) {
       showToast(err.message || 'Could not start checkout. Try again.', 'error')
     } finally {
@@ -49,29 +48,15 @@ export default function Checkout() {
           <h3 style={{ marginTop: 28 }}>Payment method</h3>
           <div className="payment-methods">
             {PAYMENT_METHODS.map((m) => (
-              <button
-                type="button" key={m.id}
-                className={`payment-method ${method === m.id ? 'selected' : ''}`}
-                onClick={() => setMethod(m.id)}
-              >
+              <div key={m.id} className="payment-method selected">
                 <div>
                   <div className="payment-method-label">{m.label}</div>
                   <div style={{ fontSize: 'var(--step--1)', color: 'var(--text-muted)' }}>{m.hint}</div>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
 
-          {method === 'mpesa' && (
-            <div className="form-field">
-              <label htmlFor="phone">M-Pesa phone number</label>
-              <input
-                id="phone" type="tel" placeholder="07XX XXX XXX" value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-              <div className="form-hint">You'll receive an STK push prompt to confirm payment.</div>
-            </div>
-          )}
         </div>
 
         <div className="summary-card">
@@ -80,7 +65,7 @@ export default function Checkout() {
           <div className="summary-row"><span>Payment method</span><span>{PAYMENT_METHODS.find((m) => m.id === method)?.label}</span></div>
           <div className="summary-total"><span>Total</span><span>${doc.price.toFixed(2)}</span></div>
           <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 20 }} disabled={submitting}>
-            {submitting ? 'Starting checkout…' : 'Pay now'}
+            {submitting ? 'Starting checkout…' : 'Pay by card'}
           </button>
         </div>
       </form>

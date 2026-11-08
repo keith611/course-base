@@ -8,7 +8,7 @@ export default function PaymentProcessing() {
   const { orderId } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const { method = 'mpesa', phone } = location.state || {}
+  const { method = 'card' } = location.state || {}
   const [statusText, setStatusText] = useState('Starting payment…')
   const ran = useRef(false)
 
@@ -19,12 +19,8 @@ export default function PaymentProcessing() {
     async function run() {
       try {
         const order = await getOrder(orderId)
-        setStatusText(
-          method === 'mpesa' ? 'Sending payment request to your phone…' :
-          method === 'paypal' ? 'Connecting to PayPal…' :
-          'Processing your card payment…'
-        )
-        await initiatePayment({ orderId, amount: order.amount, method, meta: { phone } })
+        setStatusText('Processing your card payment…')
+        await initiatePayment({ orderId, amount: order.amount, method })
 
         setStatusText('Waiting for payment confirmation…')
         const result = await pollPaymentStatus({ orderId, method })

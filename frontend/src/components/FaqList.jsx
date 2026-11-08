@@ -7,7 +7,7 @@ const QUESTIONS = [
   },
   {
     question: 'What payment methods are supported?',
-    answer: 'M-Pesa, PayPal, and Visa/Mastercard.',
+    answer: 'Visa and Mastercard debit or credit cards.',
   },
   {
     question: 'Can I preview a document before buying?',

@@ -139,7 +139,7 @@ export default function Home() {
           <div className="steps">
             <Step index="1" title="Search" body="Find your university, course or paper by keyword or filter." />
             <Step index="2" title="Preview" body="Check a limited preview before you commit to buying." />
-            <Step index="3" title="Pay" body="Sign in, then pay with M-Pesa, PayPal or card." />
+            <Step index="3" title="Pay" body="Sign in, then pay securely with Visa or Mastercard." />
             <Step index="4" title="Download" body="Get secure access instantly, plus a copy by email." />
           </div>
         </div>
@@ -186,4 +186,3 @@ function Why({ icon, title, body }) {
     </div>
   )
 }
-

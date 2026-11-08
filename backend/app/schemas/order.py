@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, EmailStr
 
 from app.schemas.document import DocumentOut
@@ -28,8 +30,7 @@ class OrderOut(BaseModel):
 
 class PaymentCreateRequest(BaseModel):
     orderId: str  # order uuid
-    provider: str  # mpesa | paypal | card
-    phone: str | None = None
+    provider: Literal["card"]
 
 
 class PaymentCreateResponse(BaseModel):

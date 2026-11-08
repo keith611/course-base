@@ -8,8 +8,8 @@ checkout, and payment-verified secure document delivery.
 
 Implemented: full data model, Alembic migrations, admin and customer JWT
 auth, public catalog/search APIs, authenticated customer orders, payment
-provider architecture
-(mock + real M-Pesa/PayPal/card adapters), idempotent webhook handling,
+provider architecture (mock and card; existing M-Pesa/PayPal adapters are
+not offered at checkout), idempotent webhook handling,
 secure signed-URL document access with download limits/logging, purchase
 recovery, admin document management (CRUD + upload + publish workflow),
 admin catalog management (universities/categories/countries/document
@@ -104,26 +104,12 @@ missing rather than silently marking an order paid.
 ## Enabling real payments
 
 Set `ENVIRONMENT=production`, `DEV_MODE=false`, and a unique
-`JWT_SECRET` of at least 32 characters. Configure private object storage
-and fill in credentials for whichever real payment provider(s) you enable:
-
-- **M-Pesa**: `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`,
-  `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_URL` (must be a
-  publicly reachable HTTPS URL pointing at
-  `POST /api/payments/webhook/mpesa`). The callback is confirmed against
-  Daraja's authenticated transaction-status API before it can change order
-  state.
-- **PayPal**: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`
-  (`sandbox` or `live`).
-- **Card**: `CARD_PROCESSOR_SECRET_KEY`, `CARD_PROCESSOR_WEBHOOK_SECRET`
-  (Stripe-compatible; the frontend never touches raw card numbers — it
-  uses the processor's hosted fields with the `clientSecret` this API
-  returns).
-
-PayPal and card webhook signature verification is not implemented; those
-webhook requests are rejected. Do not configure them as payment callbacks
-until verification is implemented. Their status polling uses the provider
-API directly.
+`JWT_SECRET` of at least 32 characters. Checkout accepts Visa and
+Mastercard debit or credit cards through the configured card processor.
+Set `CARD_PROCESSOR_SECRET_KEY`; the frontend never stores the secret key.
+Card status is verified by polling the processor API. Card webhook
+signature verification is not implemented, so do not configure card
+webhooks until verification is added.
 
 ## Security operations
 
@@ -226,7 +212,7 @@ create_admin.py                           CLI to create additional admins
 - Point `ALLOWED_ORIGINS` at your production frontend URL(s).
 - Run `alembic upgrade head` against the production database instead of
   relying on `seed.py`'s `create_all` convenience call.
-- Put this behind HTTPS — required for real PayPal/card/M-Pesa callbacks.
+- Put this behind HTTPS before accepting production payment traffic.
 - Complete the webhook signature verification TODOs mentioned above before
   accepting real payment webhooks.
 

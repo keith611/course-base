@@ -48,13 +48,13 @@ Content-Security-Policy `connect-src` in `vercel.json` and the backend's
 
 ## Payment methods
 
-Payment provider selection (M-Pesa, PayPal, card) is abstracted in
-`src/services/payments.js`. In mock mode, checkout always succeeds after a
-short simulated delay so the full purchase → access → download flow can be
-tested. In production mode, each provider adapter calls the backend
-(`POST /api/payments/create`, `POST /api/orders/{id}/status`) — the
-frontend never talks to M-Pesa/PayPal/card processors directly and never
-holds provider secret keys.
+Checkout accepts Visa and Mastercard debit or credit cards. The card
+processor integration is abstracted in `src/services/payments.js`. In mock
+mode, checkout simulates a successful payment after a short delay so the
+purchase → access → download flow can be tested. In production mode, the
+card adapter calls the backend (`POST /api/payments/create`,
+`POST /api/orders/{id}/status`) — the frontend never holds provider secret
+keys.
 
 ## Project structure
 
