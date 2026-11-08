@@ -1,7 +1,7 @@
 """Add searchable keywords to documents.
 
-Revision ID: 0007_document_keywords
-Revises: 0006_course_catalog
+Revision ID: 0008_document_keywords
+Revises: 0007_document_preview_pages
 Create Date: 2026-11-08
 
 """
@@ -9,8 +9,8 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision = "0007_document_keywords"
-down_revision = "0006_course_catalog"
+revision = "0008_document_keywords"
+down_revision = "0007_document_preview_pages"
 branch_labels = None
 depends_on = None
 

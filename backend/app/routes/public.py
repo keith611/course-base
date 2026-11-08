@@ -1,7 +1,5 @@
-import mimetypes
-
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import Text, cast, or_
 from sqlalchemy.orm import Session, joinedload
 
@@ -9,7 +7,7 @@ from app.database import get_db
 from app.models import Category, Country, Document, DocumentStatus, DocumentType, University
 from app.schemas.catalog import CategoryOut, CountryOut, DocumentTypeOut, UniversityOut
 from app.schemas.document import DocumentListResponse, DocumentOut
-from app.services.storage import StorageError, read_private_file
+from app.services.storage import generate_signed_url
 
 router = APIRouter(prefix="/api", tags=["public"])
 
@@ -133,7 +131,7 @@ def get_document_preview(document_uuid: str, db: Session = Depends(get_db)):
             [doc.preview_file_path] if doc.preview_file_path else [])
     if not doc or not preview_paths:
         raise HTTPException(404, "Document preview not found")
-    return _preview_response(preview_paths[0])
+    return RedirectResponse(generate_signed_url(preview_paths[0]))
 
 
 @router.get("/documents/{document_uuid}/preview/{page_number}")
@@ -152,18 +150,4 @@ def get_document_preview_page(
             [doc.preview_file_path] if doc.preview_file_path else [])
     if not doc or page_number < 1 or page_number > len(preview_paths):
         raise HTTPException(404, "Document preview page not found")
-    return _preview_response(preview_paths[page_number - 1])
-
-
-def _preview_response(storage_key: str) -> Response:
-    try:
-        image_bytes = read_private_file(storage_key)
-    except StorageError as error:
-        raise HTTPException(502, "Document preview is temporarily unavailable") from error
-
-    media_type = mimetypes.guess_type(storage_key)[0] or "image/jpeg"
-    return Response(
-        content=image_bytes,
-        media_type=media_type,
-        headers={"Cache-Control": "public, max-age=300"},
-    )
+    return RedirectResponse(generate_signed_url(preview_paths[page_number - 1]))
