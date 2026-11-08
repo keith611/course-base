@@ -245,7 +245,9 @@ export default function DocumentForm() {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ',') {
                     event.preventDefault()
+                    event.stopPropagation()
                     addKeywords(keywordInput)
+                    event.currentTarget.focus()
                   } else if (event.key === 'Backspace' && !keywordInput && keywords.length) {
                     setKeywords((current) => current.slice(0, -1))
                   }
