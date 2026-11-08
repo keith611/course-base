@@ -1973,6 +1973,34 @@ img {
   margin: 0;
 }
 
+.admin-keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-keyword {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: #F2F8FB;
+  color: var(--ink-navy);
+  font-size: 13px;
+}
+
+.admin-keyword button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
 .admin-upload-card {
   overflow: hidden;
   border: 1px solid var(--admin-line);

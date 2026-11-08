@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentOut(BaseModel):
@@ -10,6 +10,7 @@ class DocumentOut(BaseModel):
     id: str  # uuid, used as the public identifier
     title: str
     description: str | None = None
+    keywords: list[str] = Field(default_factory=list)
     universityId: str | None
     universityName: str | None
     categoryId: str
@@ -44,6 +45,7 @@ class DocumentOut(BaseModel):
         preview_url = preview_urls[0] if preview_urls else m.preview_url
         return cls(
             id=m.uuid, title=m.title, description=m.description,
+            keywords=m.keywords or [],
             universityId=str(m.university_id) if m.university_id is not None else None,
             universityName=m.university.name if m.university else None,
             categoryId=str(m.category_id), categoryName=m.category.name,
@@ -85,6 +87,7 @@ class DocumentAdminOut(DocumentOut):
 class DocumentCreate(BaseModel):
     title: str
     description: str | None = None
+    keywords: list[str] = Field(default_factory=list)
     universityId: int | None = None
     categoryId: int
     documentTypeId: int | None = None
@@ -104,6 +107,7 @@ class DocumentCreate(BaseModel):
 class DocumentUpdate(BaseModel):
     title: str | None = None
     description: str | None = None
+    keywords: list[str] | None = None
     universityId: int | None = None
     categoryId: int | None = None
     documentTypeId: int | None = None

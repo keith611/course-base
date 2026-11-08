@@ -118,6 +118,7 @@ def get_document(document_uuid: str, admin: Admin = Depends(get_current_admin), 
 def create_document(
     title: str = Form(...),
     description: str | None = Form(None),
+    keywords: list[str] = Form([]),
     universityId: int | None = Form(None),
     categoryId: int = Form(...),
     documentTypeId: int | None = Form(None),
@@ -159,6 +160,7 @@ def create_document(
         preview_keys = _save_preview_images(preview_images)
         doc = Document(
             title=title, slug=make_slug(title, course, str(year) if year is not None else None), description=description,
+            keywords=list(dict.fromkeys(keyword.strip() for keyword in keywords if keyword.strip())),
             university_id=universityId, category_id=categoryId, document_type_id=documentTypeId,
             country_id=countryId, faculty=faculty, course=course, course_code=courseCode,
             subject=subject, year=year, semester=semester, price=price, currency=currency,

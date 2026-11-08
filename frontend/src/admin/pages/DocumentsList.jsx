@@ -94,7 +94,16 @@ export default function DocumentsList() {
               const hasPreview = Boolean(d.previewUrl || d.thumbnailUrl)
               return (
                 <tr key={d.id}>
-                  <td><Link to={`/admin/documents/${d.id}`}>{d.title}</Link></td>
+                  <td>
+                    <Link to={`/admin/documents/${d.id}`}>{d.title}</Link>
+                    {d.keywords?.length > 0 && (
+                      <div className="admin-keyword-list" aria-label={`${d.title} keywords`}>
+                        {d.keywords.map((keyword, index) => (
+                          <span className="admin-keyword" key={`${keyword}-${index}`}>{keyword}</span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
                   <td>{d.universityName || '—'}</td>
                   <td>{d.documentType || '—'}</td>
                   <td>${d.price.toFixed(2)}</td>

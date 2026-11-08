@@ -2,7 +2,7 @@ import mimetypes
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from sqlalchemy import or_
+from sqlalchemy import Text, cast, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -69,6 +69,7 @@ def search_documents(
             or_(
                 Document.title.ilike(like), Document.course.ilike(like),
                 Document.course_code.ilike(like), Document.subject.ilike(like),
+                cast(Document.keywords, Text).ilike(like),
                 University.name.ilike(like), Category.name.ilike(like),
             )
         )

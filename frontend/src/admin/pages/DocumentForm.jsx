@@ -17,7 +17,8 @@ export default function DocumentForm() {
   const [file, setFile] = useState(null)
   const [textbookSearch, setTextbookSearch] = useState('')
   const [textbookSearchMessage, setTextbookSearchMessage] = useState('')
-  const [keywords, setKeywords] = useState('')
+  const [keywords, setKeywords] = useState([])
+  const [keywordInput, setKeywordInput] = useState('')
   const [categories, setCategories] = useState([])
   const [courses, setCourses] = useState([])
   const [categoriesLoading, setCategoriesLoading] = useState(true)
@@ -47,11 +48,24 @@ export default function DocumentForm() {
         price: d.price, currency: d.currency,
         status: d.status, thumbnailUrl: d.thumbnailUrl || '',
       })
+      setKeywords(d.keywords || [])
       setLoaded(true)
     }).catch((e) => setError(e.message))
   }, [id])
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
+
+  const getDocumentKeywords = () => {
+    const seen = new Set()
+    return [...keywords, ...keywordInput.split(',')]
+      .map((keyword) => keyword.trim())
+      .filter((keyword) => {
+        const normalized = keyword.toLocaleLowerCase()
+        if (!normalized || seen.has(normalized)) return false
+        seen.add(normalized)
+        return true
+      })
+  }
 
   const handleDocumentFile = (selectedFile) => {
     if (!selectedFile) return
@@ -73,16 +87,18 @@ export default function DocumentForm() {
     setError('')
     setSubmitting(true)
     try {
+      const savedKeywords = getDocumentKeywords()
       if (isEdit) {
         await adminApi.updateDocument(id, {
           title: form.title, description: form.description,
+          keywords: savedKeywords,
           course: form.course, price: Number(form.price),
           currency: form.currency, status: form.status, thumbnailUrl: form.thumbnailUrl,
         })
         if (file) await adminApi.replaceDocumentFile(id, buildFileForm())
       } else {
         if (!file) throw new Error('Please attach the document file (PDF, DOC or DOCX).')
-        await adminApi.createDocument(buildCreateForm())
+        await adminApi.createDocument(buildCreateForm(savedKeywords))
       }
       navigate('/admin/documents')
     } catch (err) {
@@ -98,13 +114,30 @@ export default function DocumentForm() {
     return fd
   }
 
-  const buildCreateForm = () => {
+  const buildCreateForm = (savedKeywords) => {
     const fd = new FormData()
     Object.entries(form).forEach(([k, v]) => {
       if (v !== '') fd.append(k, v)
     })
+    savedKeywords.forEach((keyword) => fd.append('keywords', keyword))
     fd.append('file', file)
     return fd
+  }
+
+  const addKeywords = (value) => {
+    const additions = value.split(',').map((keyword) => keyword.trim()).filter(Boolean)
+    if (additions.length) {
+      setKeywords((current) => {
+        const seen = new Set(current.map((keyword) => keyword.toLocaleLowerCase()))
+        return [...current, ...additions.filter((keyword) => {
+          const normalized = keyword.toLocaleLowerCase()
+          if (seen.has(normalized)) return false
+          seen.add(normalized)
+          return true
+        })]
+      })
+    }
+    setKeywordInput('')
   }
 
   if (!loaded) return <div className="admin-page"><div className="skeleton" style={{ height: 300 }} /></div>
@@ -199,11 +232,44 @@ export default function DocumentForm() {
               </label>
               <input
                 id="document-keywords"
-                value={keywords}
-                onChange={(event) => setKeywords(event.target.value)}
+                value={keywordInput}
+                onChange={(event) => {
+                  const parts = event.target.value.split(',')
+                  if (parts.length > 1) {
+                    addKeywords(parts.slice(0, -1).join(','))
+                    setKeywordInput(parts[parts.length - 1])
+                  } else {
+                    setKeywordInput(event.target.value)
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ',') {
+                    event.preventDefault()
+                    addKeywords(keywordInput)
+                  } else if (event.key === 'Backspace' && !keywordInput && keywords.length) {
+                    setKeywords((current) => current.slice(0, -1))
+                  }
+                }}
+                onBlur={() => addKeywords(keywordInput)}
                 placeholder="Separate each keyword with a comma or by pressing Enter"
               />
-              <div className="form-hint">Keywords are shown for layout preview only and are not saved yet.</div>
+              {keywords.length > 0 && (
+                <div className="admin-keyword-list" aria-label="Document keywords">
+                  {keywords.map((keyword, index) => (
+                    <span className="admin-keyword" key={`${keyword}-${index}`}>
+                      {keyword}
+                      <button
+                        type="button"
+                        aria-label={`Remove keyword ${keyword}`}
+                        onClick={() => setKeywords((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                      >
+                        <X size={14} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="form-hint">Keywords are saved with the document and used by the public search.</div>
             </div>
 
             <div className="form-field">

@@ -101,6 +101,8 @@ class Document(Base):
     slug: Mapped[str] = mapped_column(
         String(300), unique=True, index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=True)
+    keywords: Mapped[list[str]] = mapped_column(
+        JSON, default=list, server_default="[]", nullable=False)
 
     university_id: Mapped[int | None] = mapped_column(ForeignKey(
         "universities.id", ondelete="RESTRICT"), nullable=True)

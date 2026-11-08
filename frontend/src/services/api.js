@@ -124,7 +124,7 @@ export async function searchDocuments(filters = {}) {
     if (filters.q) {
       const q = filters.q.toLowerCase()
       results = results.filter((d) =>
-        [d.title, d.universityName, d.course, d.courseCode, d.categoryName, d.documentType]
+        [d.title, d.universityName, d.course, d.courseCode, d.categoryName, d.documentType, ...(d.keywords || [])]
           .join(' ').toLowerCase().includes(q)
       )
     }
