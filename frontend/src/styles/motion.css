@@ -13,6 +13,12 @@
 .campus-hero .hero-copy .hero-quick-searches { animation-delay: 180ms; }
 .campus-gallery { animation-delay: 100ms; }
 .gallery-photo { animation: photo-enter 650ms ease both; }
+@keyframes gallery-time {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.gallery-progress span.running { animation: gallery-time 7s linear both; }
+.save-resource, .library-link, .library-tabs button { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
 .collection-card, .collection-image img, .collection-link svg, .site-shell .btn, .hero-quick-searches a { transition: transform 250ms cubic-bezier(.2,.75,.25,1), box-shadow 250ms ease, border-color 250ms ease, background-color 250ms ease; }
 .collection-card:hover, .collection-card:focus-visible { transform: translateY(-5px); box-shadow: var(--shadow-card); border-color: var(--signal-blue); }
 .collection-card:hover img, .collection-card:focus-visible img { transform: scale(1.06); }
@@ -23,6 +29,7 @@
 .home-page > [data-reveal="pending"]:focus-within { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .campus-hero .hero-copy > *, .campus-gallery, .gallery-photo { animation: none !important; }
+  .gallery-progress span.running { animation: none; }
   .home-page > [data-reveal] { opacity: 1; transform: none; transition: none; }
   .collection-card:hover, .collection-card:focus-visible, .collection-card:hover img, .collection-card:focus-visible img, .collection-card:hover .collection-link svg, .site-shell .btn:active { transform: none; }
 }

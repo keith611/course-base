@@ -15,6 +15,8 @@ import { PurchaseAccess, RecoverPurchases, RedeemPurchases } from './pages/Acces
 import { About, Contact, Terms, Privacy, RefundPolicy, CopyrightReport } from './pages/StaticPages.jsx'
 import { Universities, Categories, NotFound } from './pages/Directory.jsx'
 import ImageCredits from './pages/ImageCredits.jsx'
+import StudyLibrary from './pages/StudyLibrary.jsx'
+import { StudyLibraryProvider } from './contexts/StudyLibraryContext.jsx'
 
 import { AdminAuthProvider, RequireAdmin } from './admin/AdminAuthContext.jsx'
 import AdminLogin from './admin/AdminLogin.jsx'
@@ -46,6 +48,7 @@ export default function App() {
     <AdminAuthProvider>
       <CartProvider>
         <CustomerAuthProvider>
+          <StudyLibraryProvider>
           <Routes>
             <Route element={<Layout />}>
               <Route path="/" element={<Home />} />
@@ -70,6 +73,7 @@ export default function App() {
               <Route path="/copyright" element={<CopyrightReport />} />
               <Route path="/faq" element={<FaqPage />} />
               <Route path="/image-credits" element={<ImageCredits />} />
+              <Route path="/library" element={<StudyLibrary />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 
@@ -91,6 +95,7 @@ export default function App() {
               <Route path="reviews" element={<Reviews />} />
             </Route>
           </Routes>
+          </StudyLibraryProvider>
         </CustomerAuthProvider>
       </CartProvider>
     </AdminAuthProvider>

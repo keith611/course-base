@@ -1,12 +1,20 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { SlidersHorizontal, ChevronDown } from 'lucide-react'
 
 export default function FilterSidebar({
   filters, onChange, categories, documentTypes,
 }) {
+  const [open, setOpen] = useState(false)
+  const activeCount = ['categoryId', 'documentType', 'year', 'universityId', 'countryId'].filter((key) => filters[key]).length
   const set = (key, value) => onChange({ ...filters, [key]: value || undefined })
 
   return (
-    <aside className="filter-panel" aria-label="Filters">
+    <div className="filter-container">
+      <button type="button" className="mobile-filter-toggle" aria-expanded={open} aria-controls="browse-filters"
+        onClick={() => setOpen(!open)}>
+        <SlidersHorizontal size={18} /> Filters {activeCount > 0 && <span>{activeCount}</span>} <ChevronDown size={17} />
+      </button>
+    <aside id="browse-filters" className="filter-panel" data-open={open} aria-label="Filters">
       <div className="filter-group">
         <h4>Category</h4>
         <select value={filters.categoryId || ''} onChange={(e) => set('categoryId', e.target.value)}>
@@ -45,5 +53,6 @@ export default function FilterSidebar({
         Clear filters
       </button>
     </aside>
+    </div>
   )
 }

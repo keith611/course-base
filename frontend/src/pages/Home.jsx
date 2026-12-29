@@ -6,6 +6,7 @@ import CampusGallery from '../components/CampusGallery.jsx'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories } from '../services/api.js'
 import useScrollReveal from '../hooks/useScrollReveal.js'
+import { useStudyLibrary } from '../contexts/StudyLibraryContext.jsx'
 import group from '../assets/study-group.jpg'
 import together from '../assets/study-together.jpg'
 import notes from '../assets/study-notes.jpg'
@@ -20,6 +21,7 @@ export default function Home() {
   const navigate = useNavigate()
   const home = useRef(null)
   useScrollReveal(home)
+  const { recent, saved } = useStudyLibrary()
   const [featured, setFeatured] = useState(null)
   const [categories, setCategories] = useState([])
   const [resourceError, setResourceError] = useState(false)
@@ -53,6 +55,22 @@ export default function Home() {
           <CampusGallery />
         </div>
       </section>
+
+      {(recent.length > 0 || saved.length > 0) && (
+        <section className="section home-library">
+          <div className="container library-strip">
+            <div>
+              <p className="section-kicker">Your workspace</p>
+              <h2>Pick up where you left off</h2>
+              <p>{saved.length} saved resource{saved.length === 1 ? '' : 's'} on this device.</p>
+            </div>
+            <div className="library-strip-links">
+              {recent.slice(0, 3).map((doc) => <Link key={doc.id} to={'/documents/' + doc.id}>{doc.title} <ArrowRight size={15} /></Link>)}
+              <Link className="btn btn-primary" to="/library">Open study library <ArrowRight size={16} /></Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section home-collections">
         <div className="container">

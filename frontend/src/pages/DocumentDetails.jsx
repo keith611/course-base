@@ -7,12 +7,15 @@ import { useCart } from '../contexts/CartContext.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { RatingInput, RatingSummary } from '../components/ReviewControls.jsx'
+import SaveResourceButton from '../components/SaveResourceButton.jsx'
+import { useStudyLibrary } from '../contexts/StudyLibraryContext.jsx'
 
 export default function DocumentDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { items, addItem } = useCart()
   const { customer } = useCustomerAuth()
+  const { recordView } = useStudyLibrary()
   const { showToast } = useToast()
   const [doc, setDoc] = useState(null)
   const [reviewData, setReviewData] = useState({ averageRating: null, reviewCount: 0, reviews: [], myReview: null })
@@ -23,6 +26,10 @@ export default function DocumentDetails() {
   const [submittingReview, setSubmittingReview] = useState(false)
   const [error, setError] = useState(null)
   const [activePreview, setActivePreview] = useState(null)
+
+  useEffect(() => {
+    if (doc) recordView(doc)
+  }, [doc, recordView])
 
   useEffect(() => {
     if (!activePreview) return undefined
@@ -41,19 +48,22 @@ export default function DocumentDetails() {
   }, [activePreview])
 
   useEffect(() => {
+    let active = true
     setDoc(null)
     setError(null)
     setReviewsLoaded(false)
     setReviewData({ averageRating: null, reviewCount: 0, reviews: [], myReview: null })
     setRating(0)
     setComment('')
-    getDocument(id).then(setDoc).catch((e) => setError(e.message))
+    getDocument(id).then((value) => { if (active) setDoc(value) }).catch((e) => { if (active) setError(e.message) })
     getDocumentReviews(id).then((data) => {
+      if (!active) return
       setReviewData(data)
       setRating(data.myReview?.rating || 0)
       setComment(data.myReview?.comment || '')
-    }).catch(() => setReviewData({ averageRating: null, reviewCount: 0, reviews: [], myReview: null }))
-      .finally(() => setReviewsLoaded(true))
+    }).catch(() => { if (active) setReviewData({ averageRating: null, reviewCount: 0, reviews: [], myReview: null }) })
+      .finally(() => { if (active) setReviewsLoaded(true) })
+    return () => { active = false }
   }, [id])
 
   const handleReviewSubmit = async (event) => {
@@ -218,6 +228,7 @@ export default function DocumentDetails() {
           </div>
           <p style={{ marginBottom: 20 }}>{doc.purchaseCount} students have purchased this document</p>
           <div className="summary-rating"><RatingSummary rating={reviewData.averageRating} count={reviewData.reviewCount} /></div>
+          <SaveResourceButton doc={doc} />
           <button className="btn btn-primary btn-block" onClick={() => navigate(`/checkout/${doc.id}`)}>
             Buy now
           </button>

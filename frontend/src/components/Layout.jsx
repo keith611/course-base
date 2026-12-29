@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Menu, Moon, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
+import { Bookmark, Menu, Moon, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { USE_MOCK } from '../config/api.js'
@@ -51,6 +51,8 @@ export default function Layout() {
             ))}
           </nav>
           <div className="header-actions">
+            <Link to="/library" className="library-link" aria-label="Study library" title="Study library"
+              onClick={() => setOpen(false)}><Bookmark size={19} /><span>Library</span></Link>
             <Link
               to="/account"
               className="account-link"
@@ -147,6 +149,7 @@ function Footer() {
           <div>
             <h4>Support</h4>
             <Link to="/recover">Recover a purchase</Link>
+            <Link to="/library">Study library</Link>
             <Link to="/contact">Get help</Link>
           </div>
         </div>

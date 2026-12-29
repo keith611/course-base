@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, BarChart3, BookOpen, Briefcase, Calculator, Check, Cpu, FileText, GraduationCap, HeartPulse, Monitor, Scale, Search, ShoppingCart, Stethoscope, Wrench } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { RatingSummary } from './ReviewControls.jsx'
+import SaveResourceButton from './SaveResourceButton.jsx'
 
 export function DocumentCard({ doc }) {
   const { items, addItem } = useCart()
@@ -31,6 +32,7 @@ export function DocumentCard({ doc }) {
             )}
         </div>
       </Link>
+      <div className="card-save"><SaveResourceButton doc={doc} compact /></div>
       <div className="doc-card-body">
         <div className="doc-meta">
           {doc.documentType && <span className="tag">{doc.documentType}</span>}
@@ -118,6 +120,7 @@ export function CategoryPill({ category, documentCount, index = 0 }) {
 
 export function SearchBar({ defaultValue = '', onSubmit, placeholder }) {
   const [value, setValue] = useState(defaultValue)
+  useEffect(() => { setValue(defaultValue) }, [defaultValue])
   return (
     <form
       className="search-bar"
