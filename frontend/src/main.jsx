@@ -6,6 +6,7 @@ import { ToastProvider } from './components/Toast.jsx'
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/campus.css'
+import './styles/motion.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

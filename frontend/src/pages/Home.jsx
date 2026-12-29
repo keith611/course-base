@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SearchBar, DocumentCard, DocumentCardSkeleton, CategoryPill } from '../components/Catalog.jsx'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories } from '../services/api.js'
 import { USE_MOCK } from '../config/api.js'
 import StudyShowcase from '../components/StudyShowcase.jsx'
+import useScrollReveal from '../hooks/useScrollReveal.js'
 
 export default function Home() {
   const navigate = useNavigate()
+  const home = useRef(null)
+  useScrollReveal(home)
   const [featured, setFeatured] = useState(null)
   const [recent, setRecent] = useState(null)
   const [categories, setCategories] = useState([])
@@ -20,12 +23,20 @@ export default function Home() {
   }, [])
 
   return (
-    <>
+    <div className="home-page" ref={home}>
       <section className="hero campus-hero">
         <div className="container">
           <div>
             <p className="hero-eyebrow"><span className="eyebrow-dot" /> Campus study marketplace</p>
-            <h1>Study smarter.<br /><em>Find your paper.</em></h1>
+            <h1>
+              Study smarter.<br />
+              <em>
+                Find your paper.
+                <svg className="headline-underline" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 9C79 1 195 1 297 6" pathLength="1" />
+                </svg>
+              </em>
+            </h1>
             <p className="hero-sub">
               Find past papers, lecture notes and study guides for your next class or exam.
             </p>
@@ -122,7 +133,7 @@ export default function Home() {
           <FaqList />
         </div>
       </section>
-    </>
+    </div>
   )
 }
 

@@ -1,0 +1,271 @@
+.campus-hero .hero-eyebrow,
+.campus-hero h1,
+.campus-hero .hero-sub,
+.campus-hero .search-bar,
+.campus-hero .hero-quick-searches,
+.campus-hero .study-showcase {
+  animation: campus-enter 650ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.campus-hero h1 { animation-delay: 60ms; }
+.campus-hero .hero-sub { animation-delay: 120ms; }
+.campus-hero .search-bar { animation-delay: 180ms; }
+.campus-hero .hero-quick-searches { animation-delay: 230ms; }
+.campus-hero .study-showcase { animation-delay: 140ms; }
+
+@keyframes campus-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.campus-hero h1 em {
+  position: relative;
+}
+
+.headline-underline {
+  position: absolute;
+  width: 76%;
+  height: 0.13em;
+  right: 0;
+  bottom: -0.1em;
+  overflow: visible;
+  pointer-events: none;
+  color: #5272fa;
+}
+
+.headline-underline path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw-line 850ms 500ms ease both;
+}
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.showcase-art {
+  perspective: 900px;
+}
+
+.showcase-sheet,
+.showcase-sheet-mid,
+.showcase-sheet-back {
+  will-change: transform;
+}
+
+.showcase-sheet {
+  animation: paper-float 5s ease-in-out infinite;
+}
+
+.showcase-sheet-mid {
+  animation: middle-float 5s -1.2s ease-in-out infinite;
+}
+
+.showcase-sheet-back {
+  animation: back-float 5s -2s ease-in-out infinite;
+}
+
+@keyframes paper-float {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(-5deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 12px)) rotate(-2deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+}
+
+@keyframes middle-float {
+  0%, 100% { transform: translate(-54%, -48%) rotate(-13deg); }
+  50% { transform: translate(-57%, -53%) rotate(-18deg); }
+}
+
+@keyframes back-float {
+  0%, 100% { transform: translate(-43%, -48%) rotate(13deg); }
+  50% { transform: translate(-40%, -53%) rotate(18deg); }
+}
+
+.showcase-orbit::after {
+  border-style: dashed;
+  animation: orbit-turn 45s linear infinite;
+}
+
+@keyframes orbit-turn {
+  to { transform: rotate(360deg); }
+}
+
+.showcase-spark {
+  animation: sparkle 3.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(.76) rotate(15deg); }
+}
+
+.showcase-sticker {
+  animation: sticker-bob 4s -1s ease-in-out infinite;
+}
+
+.study-showcase[data-in-view="false"] .showcase-sheet,
+.study-showcase[data-in-view="false"] .showcase-sheet-mid,
+.study-showcase[data-in-view="false"] .showcase-sheet-back,
+.study-showcase[data-in-view="false"] .showcase-orbit::after,
+.study-showcase[data-in-view="false"] .showcase-spark,
+.study-showcase[data-in-view="false"] .showcase-sticker {
+  animation-play-state: paused;
+}
+
+@keyframes sticker-bob {
+  0%, 100% { transform: translateY(0) rotate(12deg); }
+  50% { transform: translateY(-5px) rotate(6deg); }
+}
+
+.sheet-content {
+  animation: sheet-change 360ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes sheet-change {
+  from { opacity: 0; transform: translateY(7px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.figure-0 svg path:nth-child(2) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw-line 900ms 250ms ease both;
+}
+
+.figure-0 svg {
+  animation: figure-appear 600ms 180ms ease both;
+}
+
+@keyframes figure-appear {
+  from { opacity: 0; transform: scaleY(.7); transform-origin: bottom; }
+  to { opacity: 1; transform: scaleY(1); transform-origin: bottom; }
+}
+
+.showcase-options button,
+.campus-hero .hero-quick-searches button,
+.site-shell .btn,
+.site-header .account-link,
+.site-header .cart-link,
+.site-header .theme-toggle {
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.showcase-options button:hover,
+.campus-hero .hero-quick-searches button:hover {
+  transform: translateY(-2px);
+}
+
+.showcase-playback {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--paper-line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-muted);
+}
+
+.showcase-playback:hover {
+  color: var(--signal-blue);
+  border-color: var(--signal-blue);
+}
+
+.site-shell .btn:active,
+.showcase-options button:active,
+.quick-add-button:active {
+  transform: scale(.96);
+}
+
+.doc-card {
+  transition: transform 250ms cubic-bezier(.2, .75, .25, 1), box-shadow 250ms ease, border-color 250ms ease;
+}
+
+.doc-card:hover,
+.doc-card:focus-within {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px #263c7020;
+}
+
+.doc-card .doc-placeholder,
+.doc-card .doc-card-thumb img {
+  transition: transform 350ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.doc-card:hover .doc-placeholder,
+.doc-card:focus-within .doc-placeholder {
+  transform: scale(1.035) rotate(-1deg);
+}
+
+.doc-card:hover .doc-card-thumb img {
+  transform: scale(1.04);
+}
+
+.doc-card .doc-card-thumb {
+  overflow: hidden;
+}
+
+.quick-add-button:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.home-page > [data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.home-page > [data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 600ms ease, transform 650ms cubic-bezier(.2, .75, .25, 1);
+}
+
+.home-page > [data-reveal="pending"]:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-hero .hero-eyebrow,
+  .campus-hero h1,
+  .campus-hero .hero-sub,
+  .campus-hero .search-bar,
+  .campus-hero .hero-quick-searches,
+  .campus-hero .study-showcase,
+  .headline-underline path,
+  .showcase-sheet,
+  .showcase-sheet-mid,
+  .showcase-sheet-back,
+  .showcase-orbit::after,
+  .showcase-spark,
+  .showcase-sticker,
+  .sheet-content,
+  .figure-0 svg,
+  .figure-0 svg path:nth-child(2) {
+    animation: none !important;
+  }
+
+  .home-page > [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .doc-card:hover,
+  .doc-card:focus-within,
+  .doc-card:hover .doc-placeholder,
+  .doc-card:focus-within .doc-placeholder,
+  .doc-card:hover .doc-card-thumb img,
+  .showcase-options button:hover,
+  .campus-hero .hero-quick-searches button:hover {
+    transform: none;
+  }
+}
