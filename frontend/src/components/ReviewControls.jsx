@@ -4,6 +4,10 @@ import { Star } from 'lucide-react'
 export function RatingSummary({ rating = 0, count = 0, compact = false, showCount = true }) {
     const roundedRating = Math.round(Number(rating) || 0)
 
+    if (compact && !count && showCount) {
+        return <span className="rating-summary-text">Not yet rated</span>
+    }
+
     return (
         <span className={`rating-summary ${compact ? 'compact' : ''}`}>
             <span className="rating-stars" aria-label={`${rating || 0} out of 5 stars`}>

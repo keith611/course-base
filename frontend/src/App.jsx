@@ -27,12 +27,19 @@ import Reviews from './admin/pages/Reviews.jsx'
 import { CustomerAuthProvider, RequireCustomer } from './contexts/CustomerAuthContext.jsx'
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useLayoutEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView({ block: 'start' })
+        return
+      }
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     document.querySelector('.admin-main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [pathname])
+  }, [pathname, hash])
 
   return (
     <AdminAuthProvider>

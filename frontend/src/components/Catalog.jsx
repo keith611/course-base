@@ -7,17 +7,21 @@ import { RatingSummary } from './ReviewControls.jsx'
 export function DocumentCard({ doc }) {
   const { items, addItem } = useCart()
   const isInCart = items.some((item) => String(item.id) === String(doc.id))
+  const coverType = doc.documentType?.toLowerCase() || ''
+  const cover = coverType.includes('paper') ? 'paper'
+    : coverType.includes('note') ? 'notes'
+    : coverType.includes('guide') ? 'guide' : 'resource'
 
   return (
-    <article className="doc-card">
+    <article className={`doc-card cover-${cover}`}>
       <Link to={`/documents/${doc.id}`} className="doc-card-cover" aria-label={`Open ${doc.title}`}>
-        <div className="doc-card-thumb">
+        <div className={`doc-card-thumb ${doc.thumbnailUrl ? '' : 'has-placeholder'}`}>
           {doc.thumbnailUrl
             ? <img src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
             : (
               <>
                 <div className="doc-placeholder" aria-hidden="true">
-                  <FileText size={18} strokeWidth={1.5} />
+                  <FileText size={22} strokeWidth={1.5} />
                   <strong>{doc.courseCode || 'Document'}</strong>
                   <span>{doc.documentType || 'Study resource'}</span>
                   <i /><i /><i />

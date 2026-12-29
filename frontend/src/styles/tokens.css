@@ -1,23 +1,24 @@
 :root {
   /* Color */
-  --ink-navy: #183B36;
-  --ink-navy-soft: #214E46;
+  --ink-navy: #17243A;
+  --ink-navy-soft: #253651;
   --white: #FFFFFF;
-  --paper: #F5F7F2;
-  --paper-line: #E2E9E1;
-  --signal-blue: #2E806D;
-  --signal-blue-dark: #246B5A;
-  --violet: #B85F49;
-  --text-primary: #1D2A27;
-  --text-muted: #5E706B;
-  --text-inverse: #E9F1EC;
+  --paper: #F6F4EE;
+  --paper-line: #E2E1DB;
+  --signal-blue: #294CE5;
+  --signal-blue-dark: #203BC0;
+  --violet: #6548C6;
+  --text-primary: #202B3D;
+  --text-muted: #596579;
+  --text-inverse: #E8EDFA;
   --success: #27805A;
   --error: #BF4B45;
   --warning: #A96A18;
-  --accent-warm: #D98265;
+  --accent-warm: #F5C85B;
 
   /* Type */
-  --font-display: "Source Serif 4", Georgia, serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-accent: "Source Serif 4", Georgia, serif;
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Scale (Elements of Typographic Style-ish ratio ~1.25) */

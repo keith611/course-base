@@ -23,21 +23,21 @@ body {
 }
 
 .site-shell[data-theme="dark"] {
-  --ink-navy: #EAF1EC;
-  --ink-navy-soft: #20342D;
-  --white: #1B2823;
-  --paper: #111A17;
-  --paper-line: #35463E;
-  --signal-blue: #76C9A0;
-  --signal-blue-dark: #5AAF88;
-  --violet: #F0A087;
-  --text-primary: #EAF1EC;
-  --text-muted: #ADBCB3;
-  --text-inverse: #E8F0EB;
+  --ink-navy: #EAF0FF;
+  --ink-navy-soft: #243651;
+  --white: #1D2A40;
+  --paper: #142036;
+  --paper-line: #35445E;
+  --signal-blue: #809AFF;
+  --signal-blue-dark: #A5B6FF;
+  --violet: #C4B4FF;
+  --text-primary: #EAF0FF;
+  --text-muted: #B0BDD3;
+  --text-inverse: #E8EDFA;
   --success: #72C99B;
   --error: #FF9386;
   --warning: #E9BB69;
-  --accent-warm: #F0A083;
+  --accent-warm: #F5C85B;
   --shadow-card: 0 3px 8px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(0, 0, 0, 0.18);
   background: var(--paper);
   color: var(--text-primary);
@@ -45,7 +45,7 @@ body {
 
 .site-shell[data-theme="dark"] .site-header,
 .site-shell[data-theme="dark"] .site-footer {
-  background: #0D1512;
+  background: #111B2D;
 }
 
 .site-shell[data-theme="dark"] .hero {

@@ -7,8 +7,8 @@ import { USE_MOCK } from '../config/api.js'
 
 const NAV_LINKS = [
   { to: '/browse', label: 'Browse' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/recover', label: 'Recover purchases' },
+  { to: '/categories', label: 'Subjects' },
+  { to: '/#how-it-works', label: 'How it works' },
   { to: '/faq', label: 'FAQ' },
 ]
 
@@ -37,7 +37,14 @@ export default function Layout() {
     <div className="site-shell" data-theme={theme}>
       <header className="site-header">
         <div className="container">
-          <Link to="/" className="brand">Coursebase</Link>
+          <Link to="/" className="brand" aria-label="Coursebase home" onClick={() => setOpen(false)}>
+            <svg className="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M3 7.5 16.5 11v19L3 26.5z" fill="currentColor" />
+              <path d="m19 11 14-3.5v19L19 30z" fill="currentColor" opacity=".72" />
+              <path d="m7 13 6.5 1.7M7 17.5l6.5 1.7" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            Coursebase
+          </Link>
           <nav className="nav-links" aria-label="Primary">
             {NAV_LINKS.map((l) => (
               <Link key={l.to} to={l.to}>{l.label}</Link>

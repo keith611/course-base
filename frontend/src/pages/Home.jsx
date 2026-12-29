@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { SearchBar, DocumentCard, DocumentCardSkeleton, CategoryPill } from '../components/Catalog.jsx'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories } from '../services/api.js'
-import heroImage from '../assets/hero-optimized.jpg'
 import { USE_MOCK } from '../config/api.js'
+import StudyShowcase from '../components/StudyShowcase.jsx'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -21,16 +21,15 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero campus-hero">
         <div className="container">
           <div>
-            <p className="hero-eyebrow">University study resources</p>
-            <h1>Find the right paper.</h1>
+            <p className="hero-eyebrow"><span className="eyebrow-dot" /> Campus study marketplace</p>
+            <h1>Study smarter.<br /><em>Find your paper.</em></h1>
             <p className="hero-sub">
-              Discover university past papers, notes, revision materials and academic resources
-              from institutions around the world.
+              Find past papers, lecture notes and study guides for your next class or exam.
             </p>
-            <SearchBar onSubmit={(q) => navigate(`/browse?q=${encodeURIComponent(q)}`)} />
+            <SearchBar placeholder="Search courses, subjects or universities" onSubmit={(q) => navigate(`/browse?q=${encodeURIComponent(q)}`)} />
             <div className="hero-quick-searches" aria-label="Popular searches">
               <span>Popular:</span>
               {[
@@ -48,12 +47,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className="hero-image">
-            <img
-              src={heroImage}
-              alt="A student studying with a laptop and open textbooks at a table in a university library"
-            />
-          </div>
+          <StudyShowcase />
         </div>
       </section>
 
@@ -61,7 +55,8 @@ export default function Home() {
         <div className="container">
           <div className="section-head">
             <div>
-              <h2>Featured documents</h2>
+              <p className="section-kicker">The study shelf</p>
+              <h2>Popular resources</h2>
               <p>{USE_MOCK ? 'Sample documents for local preview.' : 'Explore the most purchased resources.'}</p>
             </div>
             <button className="btn btn-ghost" onClick={() => navigate('/browse')}>View all documents</button>
@@ -78,8 +73,8 @@ export default function Home() {
         <div className="container">
           <div className="section-head">
             <div>
-              <h2>Popular categories</h2>
-              <p>Find materials organized by subject area.</p>
+              <h2>Explore by subject</h2>
+              <p>Find resources in your field of study.</p>
             </div>
           </div>
           {categoriesError && <p className="form-error" role="alert">Categories couldn’t be loaded. Please try again later.</p>}
@@ -105,7 +100,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" id="how-it-works">
         <div className="container">
           <div className="section-head">
             <div>
