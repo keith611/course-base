@@ -39,7 +39,57 @@ export const documentTypes = [
 const uniName = (id) => universities.find(u => u.id === id)?.name ?? id
 const catName = (id) => categories.find(c => c.id === id)?.name ?? id
 
-export const documents = []
+// Fictional examples for local UI development. Production uses the API.
+export const documents = [
+  {
+    id: 'demo-data-structures', title: 'Data Structures & Algorithms',
+    universityId: 'uon', categoryId: 'cs', course: 'Data Structures',
+    courseCode: 'CSC 210', documentType: 'Past Paper', year: 2024,
+    price: 3.5, currency: 'USD', purchaseCount: 84, status: 'Published',
+    description: 'A practice paper covering trees, graphs, sorting and complexity.',
+    keywords: ['algorithms', 'data structures'],
+  },
+  {
+    id: 'demo-contract-law', title: 'Introduction to Contract Law',
+    universityId: 'ku', categoryId: 'law', course: 'Contract Law',
+    courseCode: 'LAW 102', documentType: 'Lecture Notes', year: 2023,
+    price: 2.75, currency: 'USD', purchaseCount: 67, status: 'Published',
+    description: 'Study notes on offer, acceptance and the formation of contracts.',
+    keywords: ['law', 'contracts'],
+  },
+  {
+    id: 'demo-human-anatomy', title: 'Human Anatomy Revision Guide',
+    universityId: 'mak', categoryId: 'med', course: 'Human Anatomy',
+    courseCode: 'MED 201', documentType: 'Revision Guide', year: 2024,
+    price: 4.25, currency: 'USD', purchaseCount: 59, status: 'Published',
+    description: 'A revision guide to the major anatomical systems.',
+    keywords: ['anatomy', 'medicine'],
+  },
+  {
+    id: 'demo-microeconomics', title: 'Microeconomics Practice Paper',
+    universityId: 'uct', categoryId: 'econ', course: 'Microeconomics',
+    courseCode: 'ECO 101', documentType: 'Past Paper', year: 2024,
+    price: 3, currency: 'USD', purchaseCount: 48, status: 'Published',
+    description: 'Practice questions on markets, elasticity and consumer choice.',
+    keywords: ['economics', 'markets'],
+  },
+  {
+    id: 'demo-calculus', title: 'Calculus I Study Guide',
+    universityId: 'uon', categoryId: 'math', course: 'Calculus',
+    courseCode: 'MAT 110', documentType: 'Study Guide', year: 2025,
+    price: 2.5, currency: 'USD', purchaseCount: 32, status: 'Published',
+    description: 'Study notes on limits, derivatives and integration.',
+    keywords: ['calculus', 'mathematics'],
+  },
+  {
+    id: 'demo-operations', title: 'Operations Management Notes',
+    universityId: 'harv', categoryId: 'bus', course: 'Operations Management',
+    courseCode: 'BUS 204', documentType: 'Lecture Notes', year: 2025,
+    price: 3.25, currency: 'USD', purchaseCount: 24, status: 'Published',
+    description: 'An introduction to process design and inventory planning.',
+    keywords: ['business', 'operations'],
+  },
+]
 
 export function withNames(doc) {
   return { ...doc, universityName: uniName(doc.universityId), categoryName: catName(doc.categoryId) }

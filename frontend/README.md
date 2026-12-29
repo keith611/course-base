@@ -1,7 +1,7 @@
 # Coursebase — Frontend
 
 React + Vite frontend for the Coursebase academic document marketplace.
-Single seller (the platform admin), guest checkout, secure post-payment
+Single seller (the platform admin), account-required checkout, post-payment
 document access.
 
 ## Status
@@ -16,10 +16,7 @@ success/failed, Secure document access, Purchase recovery, Universities,
 Categories, Admin login shell, and the static/legal pages (About, Contact,
 Terms, Privacy, Refund policy, Copyright reporting).
 
-Not yet built (next phase): the backend (FastAPI/PostgreSQL), the admin
-document/university/category management screens, and admin analytics
-dashboard — these need the backend's data model to be meaningful rather
-than mocked.
+The admin screens require the backend service.
 
 ## Getting started
 
@@ -53,8 +50,10 @@ processor integration is abstracted in `src/services/payments.js`. In mock
 mode, checkout simulates a successful payment after a short delay so the
 purchase → access → download flow can be tested. In production mode, the
 card adapter calls the backend (`POST /api/payments/create`,
-`POST /api/orders/{id}/status`) — the frontend never holds provider secret
-keys.
+`POST /api/orders/{id}/status`). Set `VITE_STRIPE_PUBLISHABLE_KEY` to
+the processor's publishable key for live card entry. Configure
+`CARD_PROCESSOR_SECRET_KEY` on the backend. The card form uses Stripe.js
+to confirm the payment before polling the order status.
 
 ## Project structure
 

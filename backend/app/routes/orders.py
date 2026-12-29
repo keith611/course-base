@@ -110,10 +110,18 @@ def get_order_access(
         raise HTTPException(
             402, "Payment has not been confirmed for this order yet")
 
+    access = ensure_order_access(db, order)
+    return AccessGrantResponse(accessToken=access.access_token)
+
+
+def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
+    """Return the access record for a confirmed order."""
+    if order.status != OrderStatus.paid.value:
+        raise ValueError("Order must be paid")
     existing = db.query(DocumentAccess).filter(
         DocumentAccess.order_id == order.id).first()
     if existing:
-        return AccessGrantResponse(accessToken=existing.access_token)
+        return existing
 
     access = DocumentAccess(
         order_id=order.id,
@@ -126,7 +134,7 @@ def get_order_access(
     db.add(access)
     db.commit()
     db.refresh(access)
-    return AccessGrantResponse(accessToken=access.access_token)
+    return access
 
 
 @router.post("/orders/recover", response_model=RecoveryResponse)

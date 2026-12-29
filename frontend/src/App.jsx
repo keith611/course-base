@@ -11,7 +11,7 @@ import DocumentDetails from './pages/DocumentDetails.jsx'
 import Checkout from './pages/Checkout.jsx'
 import PaymentProcessing from './pages/PaymentProcessing.jsx'
 import { PaymentSuccess, PaymentFailed } from './pages/PaymentResult.jsx'
-import { PurchaseAccess, RecoverPurchases } from './pages/Access.jsx'
+import { PurchaseAccess, RecoverPurchases, RedeemPurchases } from './pages/Access.jsx'
 import { About, Contact, Terms, Privacy, RefundPolicy, CopyrightReport } from './pages/StaticPages.jsx'
 import { Universities, Categories, NotFound } from './pages/Directory.jsx'
 
@@ -53,6 +53,7 @@ export default function App() {
               <Route path="/pay/:orderId/failed" element={<PaymentFailed />} />
               <Route path="/access/:token" element={<PurchaseAccess />} />
               <Route path="/recover" element={<RecoverPurchases />} />
+              <Route path="/recover/:token" element={<RedeemPurchases />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/terms" element={<Terms />} />

@@ -49,7 +49,7 @@ def create_payment(
     try:
         result = provider.initiate(
             order=order, amount=float(order.amount), currency=order.currency,
-            meta={"phone": payload.phone},
+            meta={},
         )
     except Exception as exc:
         payment.status = PaymentStatus.failed.value
@@ -101,8 +101,10 @@ def reconcile_order_status(db: Session, order: Order) -> str:
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
         db.commit()
-        # placeholder; real link sent once access token exists
-        access_url = f"{order.customer_email}"
+        from app.routes.orders import ensure_order_access
+        from app.config import get_settings
+        access = ensure_order_access(db, order)
+        access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
             order.amount), order.currency, access_url)
     elif result.status == "failed":
@@ -151,8 +153,12 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
         db.commit()
+        from app.routes.orders import ensure_order_access
+        from app.config import get_settings
+        access = ensure_order_access(db, order)
+        access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
-            order.amount), order.currency, order.customer_email)
+            order.amount), order.currency, access_url)
     elif event["status"] == "failed":
         order.status = OrderStatus.failed.value
         db.commit()

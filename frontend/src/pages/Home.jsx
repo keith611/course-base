@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ShieldCheck, Zap, Globe2, Wallet } from 'lucide-react'
 import { SearchBar, DocumentCard, DocumentCardSkeleton, CategoryPill } from '../components/Catalog.jsx'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories } from '../services/api.js'
-import heroImage from '../assets/hero.jpg'
+import heroImage from '../assets/hero-optimized.jpg'
+import { USE_MOCK } from '../config/api.js'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -19,32 +19,13 @@ export default function Home() {
     getCategories().then((c) => setCategories(c.slice(0, 10))).catch(() => setCategoriesError(true))
   }, [])
 
-  useEffect(() => {
-    const sections = document.querySelectorAll('.home-reveal')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      sections.forEach((section) => section.classList.add('is-visible'))
-      return
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          observer.unobserve(entry.target)
-        }
-      })
-    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' })
-
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
-
   return (
     <>
       <section className="hero">
         <div className="container">
           <div>
-            <h1>Find the right paper. Prepare with confidence.</h1>
+            <p className="hero-eyebrow">University study resources</p>
+            <h1>Find the right paper.</h1>
             <p className="hero-sub">
               Discover university past papers, notes, revision materials and academic resources
               from institutions around the world.
@@ -52,24 +33,19 @@ export default function Home() {
             <SearchBar onSubmit={(q) => navigate(`/browse?q=${encodeURIComponent(q)}`)} />
             <div className="hero-quick-searches" aria-label="Popular searches">
               <span>Popular:</span>
-              {['Past papers', 'Lecture notes', 'Study guides'].map((query) => (
+              {[
+                ['Past papers', 'Past Paper'],
+                ['Lecture notes', 'Lecture Notes'],
+                ['Study guides', 'Study Guide'],
+              ].map(([label, type]) => (
                 <button
-                  key={query}
+                  key={type}
                   type="button"
-                  onClick={() => navigate(`/browse?q=${encodeURIComponent(query)}`)}
+                  onClick={() => navigate(`/browse?documentType=${encodeURIComponent(type)}`)}
                 >
-                  {query}
+                  {label}
                 </button>
               ))}
-            </div>
-            <div className="hero-ctas">
-              <button className="btn hero-browse-secondary" onClick={() => navigate('/browse')}>Browse documents</button>
-            </div>
-            <div className="hero-trust-row" aria-label="Purchase information">
-              <ShieldCheck size={16} aria-hidden="true" />
-              <span>Page previews where available</span>
-              <span className="hero-trust-separator" aria-hidden="true">·</span>
-              <span>Secure access after verified payment</span>
             </div>
           </div>
           <div className="hero-image">
@@ -81,7 +57,24 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-alt home-reveal">
+      <section className="section home-featured">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <h2>Featured documents</h2>
+              <p>{USE_MOCK ? 'Sample documents for local preview.' : 'Explore the most purchased resources.'}</p>
+            </div>
+            <button className="btn btn-ghost" onClick={() => navigate('/browse')}>View all documents</button>
+          </div>
+          <div className="grid grid-4">
+            {featured
+              ? featured.map((d) => <DocumentCard key={d.id} doc={d} />)
+              : Array.from({ length: 4 }).map((_, i) => <DocumentCardSkeleton key={i} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt home-categories">
         <div className="container">
           <div className="section-head">
             <div>
@@ -96,24 +89,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section home-reveal">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <h2>Featured documents</h2>
-              <p>A selection of widely used resources.</p>
-            </div>
-            <button className="btn btn-ghost" onClick={() => navigate('/browse')}>View all</button>
-          </div>
-          <div className="grid grid-4">
-            {featured
-              ? featured.map((d) => <DocumentCard key={d.id} doc={d} />)
-              : Array.from({ length: 4 }).map((_, i) => <DocumentCardSkeleton key={i} />)}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-alt home-reveal">
+      <section className="section section-alt">
         <div className="container">
           <div className="section-head">
             <div>
@@ -129,7 +105,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section home-reveal">
+      <section className="section">
         <div className="container">
           <div className="section-head">
             <div>
@@ -145,19 +121,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-alt home-reveal">
-        <div className="container">
-          <div className="section-head"><h2>Why use Coursebase</h2></div>
-          <div className="grid grid-4">
-            <Why icon={<ShieldCheck size={22} />} title="Verified resources" body="Every document is reviewed and published by our academic team." />
-            <Why icon={<Zap size={22} />} title="Instant access" body="Get your document the moment payment is confirmed." />
-            <Why icon={<Globe2 size={22} />} title="Global coverage" body="Materials from universities across multiple countries." />
-            <Why icon={<Wallet size={22} />} title="Affordable" body="Pay only for what you need, from as little as $1.50." />
-          </div>
-        </div>
-      </section>
-
-      <section className="section home-reveal">
+      <section className="section">
         <div className="container" style={{ maxWidth: 720 }}>
           <div className="section-head"><h2>Frequently asked questions</h2></div>
           <FaqList />
@@ -171,16 +135,6 @@ function Step({ index, title, body }) {
   return (
     <div className="step-item">
       <span className="step-index">{index}</span>
-      <h3 style={{ fontSize: 'var(--step-1)' }}>{title}</h3>
-      <p>{body}</p>
-    </div>
-  )
-}
-
-function Why({ icon, title, body }) {
-  return (
-    <div>
-      <div style={{ color: 'var(--signal-blue)', marginBottom: 12 }}>{icon}</div>
       <h3 style={{ fontSize: 'var(--step-1)' }}>{title}</h3>
       <p>{body}</p>
     </div>

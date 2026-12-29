@@ -32,6 +32,7 @@ class CardPaymentProvider(PaymentProvider):
             data={
                 "amount": int(round(amount * 100)),  # minor units
                 "currency": currency.lower(),
+                "payment_method_types[]": "card",
                 "metadata[order_uuid]": order.uuid,
             },
             timeout=15,

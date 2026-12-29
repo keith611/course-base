@@ -144,7 +144,12 @@ export async function searchDocuments(filters = {}) {
     else if (filters.sort === 'newest') results = [...results].sort((a, b) => b.year - a.year)
     else results = [...results].sort((a, b) => b.purchaseCount - a.purchaseCount)
 
-    return { results: results.map(withMockRating), total: results.length }
+    const page = Math.max(1, Number(filters.page) || 1)
+    const pageSize = Math.min(100, Math.max(1, Number(filters.pageSize) || 24))
+    return {
+      results: results.slice((page - 1) * pageSize, page * pageSize).map(withMockRating),
+      total: results.length,
+    }
   }
   const params = new URLSearchParams(
     Object.entries(filters).filter(([, v]) => v !== undefined && v !== null && v !== '')
@@ -292,6 +297,29 @@ export async function getAccess(token) {
     return { ...access, document: withNames(doc) }
   }
   return realFetch(`/access/${token}`)
+}
+
+export function downloadAccess(token) {
+  if (USE_MOCK) {
+    const access = mockAccessTokens.get(token)
+    if (!access || Date.now() > access.expiresAt || access.downloadCount >= access.downloadLimit) {
+      throw new ApiError('This demo download is no longer available.', 410)
+    }
+    access.downloadCount += 1
+    const url = URL.createObjectURL(new Blob(['Coursebase demo document'], { type: 'text/plain' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'coursebase-demo.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    return
+  }
+  window.location.assign(`${BASE_URL}/access/${encodeURIComponent(token)}/download`)
+}
+
+export async function redeemPurchaseRecovery(token) {
+  if (USE_MOCK) throw new ApiError('Recovery links require the backend service.', 501)
+  return realFetch(`/orders/recover/${encodeURIComponent(token)}`)
 }
 
 // --- Purchase recovery --------------------------------------------------------

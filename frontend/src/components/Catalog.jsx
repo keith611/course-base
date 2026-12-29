@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, BookOpen, Check, FileText, Search, ShoppingCart } from 'lucide-react'
+import { ArrowUpRight, BarChart3, BookOpen, Briefcase, Calculator, Check, Cpu, FileText, GraduationCap, HeartPulse, Monitor, Scale, Search, ShoppingCart, Stethoscope, Wrench } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { RatingSummary } from './ReviewControls.jsx'
 
@@ -14,7 +14,17 @@ export function DocumentCard({ doc }) {
         <div className="doc-card-thumb">
           {doc.thumbnailUrl
             ? <img src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
-            : <FileText size={38} strokeWidth={1.4} />}
+            : (
+              <>
+                <div className="doc-placeholder" aria-hidden="true">
+                  <FileText size={18} strokeWidth={1.5} />
+                  <strong>{doc.courseCode || 'Document'}</strong>
+                  <span>{doc.documentType || 'Study resource'}</span>
+                  <i /><i /><i />
+                </div>
+                <span className="no-preview-label">No preview</span>
+              </>
+            )}
         </div>
       </Link>
       <div className="doc-card-body">
@@ -22,7 +32,7 @@ export function DocumentCard({ doc }) {
           {doc.documentType && <span className="tag">{doc.documentType}</span>}
           {doc.year && <span className="tag tag-violet">{doc.year}</span>}
         </div>
-        <h3 className="doc-title">{doc.title}</h3>
+        <h3 className="doc-title"><Link to={`/documents/${doc.id}`}>{doc.title}</Link></h3>
         <div className="doc-university">{[doc.universityName, doc.courseCode].filter(Boolean).join(' · ') || doc.course}</div>
         <RatingSummary rating={doc.ratingAverage} count={doc.reviewCount} compact />
       </div>
@@ -75,12 +85,24 @@ export function UniversityCard({ university, documentCount }) {
 
 export function CategoryPill({ category, documentCount, index = 0 }) {
   const navigate = useNavigate()
+  const CategoryIcon = {
+    'Computer Science': Cpu,
+    'Information Technology': Monitor,
+    Medicine: Stethoscope,
+    Nursing: HeartPulse,
+    Law: Scale,
+    Business: Briefcase,
+    Engineering: Wrench,
+    Economics: BarChart3,
+    Mathematics: Calculator,
+    Education: GraduationCap,
+  }[category.name] || BookOpen
   return (
     <button
       className={`category-pill category-tone-${index % 4}`}
       onClick={() => navigate(`/browse?categoryId=${category.id}`)}
     >
-      <span className="category-icon"><BookOpen size={18} /></span>
+      <span className="category-icon"><CategoryIcon size={18} /></span>
       <span className="category-copy">
         <strong>{category.name}</strong>
         <span>{documentCount == null ? 'Explore resources' : `${documentCount} documents`}</span>

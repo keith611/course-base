@@ -7,6 +7,8 @@ import { searchDocuments, getCategories, getDocumentTypes } from '../services/ap
 export default function Browse() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [results, setResults] = useState(null)
+  const [total, setTotal] = useState(0)
+  const [error, setError] = useState('')
   const [categories, setCategories] = useState([])
   const [documentTypes, setDocumentTypes] = useState([])
   const [categoryLoadError, setCategoryLoadError] = useState(false)
@@ -15,15 +17,29 @@ export default function Browse() {
 
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategoryLoadError(true))
-    getDocumentTypes().then(setDocumentTypes)
+    getDocumentTypes().then(setDocumentTypes).catch(() => setCategoryLoadError(true))
   }, [])
 
   useEffect(() => {
+    let active = true
     setResults(null)
-    searchDocuments(filters).then((r) => setResults(r.results))
-  }, [searchParams])
+    setError('')
+    searchDocuments(filters).then((r) => {
+      if (active) {
+        setResults(r.results)
+        setTotal(r.total)
+      }
+    }).catch(() => {
+      if (active) {
+        setResults([])
+        setError('Documents couldn’t be loaded. Please try again.')
+      }
+    })
+    return () => { active = false }
+  }, [filters])
 
-  const updateFilters = (next) => {
+  const updateFilters = (next, keepPage = false) => {
+    if (!keepPage) delete next.page
     const cleaned = Object.fromEntries(Object.entries(next).filter(([, v]) => v))
     setSearchParams(cleaned)
   }
@@ -34,7 +50,7 @@ export default function Browse() {
         <div className="section-head">
           <div>
             <h2>Browse documents</h2>
-            <p>{results ? `${results.length} document${results.length === 1 ? '' : 's'} found` : 'Searching...'}</p>
+            <p>{results ? `${total} document${total === 1 ? '' : 's'} found` : 'Searching...'}</p>
           </div>
         </div>
         <SearchBar
@@ -58,7 +74,8 @@ export default function Browse() {
               </div>
             )}
 
-            {results && results.length === 0 && (
+            {error && <p role="alert" className="form-error">{error}</p>}
+            {!error && results && results.length === 0 && (
               <div className="empty-state">
                 <h3 style={{ color: 'var(--ink-navy)' }}>No documents match your search</h3>
                 <p>Try a different keyword, or clear your filters and start again.</p>
@@ -68,6 +85,16 @@ export default function Browse() {
             {results && results.length > 0 && (
               <div className="grid grid-3">
                 {results.map((d) => <DocumentCard key={d.id} doc={d} />)}
+              </div>
+            )}
+            {!error && results && total > (Number(filters.pageSize) || 24) && (
+              <div className="pagination">
+                <button className="btn btn-ghost" disabled={Number(filters.page || 1) <= 1}
+                  onClick={() => updateFilters({ ...filters, page: Number(filters.page || 1) - 1 }, true)}>Previous</button>
+                <span>Page {Number(filters.page || 1)}</span>
+                <button className="btn btn-ghost"
+                  disabled={Number(filters.page || 1) * (Number(filters.pageSize) || 24) >= total}
+                  onClick={() => updateFilters({ ...filters, page: Number(filters.page || 1) + 1 }, true)}>Next</button>
               </div>
             )}
           </div>

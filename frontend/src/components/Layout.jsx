@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Menu, Moon, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
+import { USE_MOCK } from '../config/api.js'
 
 const NAV_LINKS = [
   { to: '/browse', label: 'Browse' },
@@ -143,7 +144,7 @@ function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Coursebase. All rights reserved.</span>
-          <span>Sample data shown in this build is for development only.</span>
+          {USE_MOCK && <span>Development demo data</span>}
         </div>
       </div>
     </footer>
