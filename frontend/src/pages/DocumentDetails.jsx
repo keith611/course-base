@@ -103,7 +103,8 @@ export default function DocumentDetails() {
     : doc.previewUrl ? [doc.previewUrl] : []
 
   return (
-    <div className="container section">
+    <div className="container section document-page">
+      <Link className="page-back" to="/browse">← Browse resources</Link>
       <div className="checkout-layout">
         <div>
           <div className="doc-meta" style={{ marginBottom: 12 }}>
@@ -211,6 +212,7 @@ export default function DocumentDetails() {
         </div>
 
         <div className="summary-card">
+          <p className="section-kicker">Resource access</p>
           <div className="doc-price" style={{ fontSize: 'var(--step-3)', marginBottom: 4 }}>
             ${doc.price.toFixed(2)}
           </div>

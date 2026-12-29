@@ -14,6 +14,7 @@ import { PaymentSuccess, PaymentFailed } from './pages/PaymentResult.jsx'
 import { PurchaseAccess, RecoverPurchases, RedeemPurchases } from './pages/Access.jsx'
 import { About, Contact, Terms, Privacy, RefundPolicy, CopyrightReport } from './pages/StaticPages.jsx'
 import { Universities, Categories, NotFound } from './pages/Directory.jsx'
+import ImageCredits from './pages/ImageCredits.jsx'
 
 import { AdminAuthProvider, RequireAdmin } from './admin/AdminAuthContext.jsx'
 import AdminLogin from './admin/AdminLogin.jsx'
@@ -68,6 +69,7 @@ export default function App() {
               <Route path="/refund-policy" element={<RefundPolicy />} />
               <Route path="/copyright" element={<CopyrightReport />} />
               <Route path="/faq" element={<FaqPage />} />
+              <Route path="/image-credits" element={<ImageCredits />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 

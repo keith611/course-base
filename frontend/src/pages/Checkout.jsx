@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { getDocument, createOrder } from '../services/api.js'
 import { PAYMENT_METHODS } from '../services/payments.js'
 import { useToast } from '../components/Toast.jsx'
@@ -35,8 +35,10 @@ export default function Checkout() {
   }
 
   return (
-    <div className="container section">
-      <h2>Checkout</h2>
+    <div className="container section checkout-page">
+      <Link className="page-back" to={'/documents/' + id}>← Back to resource</Link>
+      <p className="section-kicker">Checkout</p>
+      <h1>Review your order</h1>
       <form className="checkout-layout" onSubmit={handleSubmit}>
         <div>
           <div className="form-field">

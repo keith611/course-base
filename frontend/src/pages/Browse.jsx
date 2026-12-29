@@ -45,18 +45,14 @@ export default function Browse() {
   }
 
   return (
-    <div className="section">
+    <div className="section browse-page">
       <div className="container">
-        <div className="section-head">
-          <div>
-            <h2>Browse documents</h2>
-            <p>{results ? `${total} document${total === 1 ? '' : 's'} found` : 'Searching...'}</p>
-          </div>
+        <div className="browse-intro">
+          <p className="section-kicker">The resource library</p>
+          <h1>Browse resources</h1>
+          <p>Search the collection or narrow it down by subject and document type.</p>
+          <SearchBar defaultValue={filters.q || ''} onSubmit={(q) => updateFilters({ ...filters, q })} />
         </div>
-        <SearchBar
-          defaultValue={filters.q || ''}
-          onSubmit={(q) => updateFilters({ ...filters, q })}
-        />
         {categoryLoadError && <p className="form-error" role="alert">Categories couldn’t be loaded, so category filters may be unavailable.</p>}
 
         <div className="browse-layout" style={{ marginTop: 'var(--space-6)' }}>
@@ -68,6 +64,7 @@ export default function Browse() {
           />
 
           <div>
+            <p className="results-count" aria-live="polite">{results ? `${total} resource${total === 1 ? '' : 's'} found` : 'Searching…'}</p>
             {results === null && (
               <div className="grid grid-3">
                 {Array.from({ length: 6 }).map((_, i) => <DocumentCardSkeleton key={i} />)}

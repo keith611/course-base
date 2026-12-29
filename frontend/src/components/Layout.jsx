@@ -142,6 +142,7 @@ function Footer() {
             <Link to="/privacy">Privacy policy</Link>
             <Link to="/refund-policy">Refund policy</Link>
             <Link to="/copyright">Report copyright issue</Link>
+            <Link to="/image-credits">Photo credits</Link>
           </div>
           <div>
             <h4>Support</h4>

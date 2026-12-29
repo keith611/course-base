@@ -1,12 +1,12 @@
 :root {
   /* Color */
-  --ink-navy: #17243A;
+  --ink-navy: #18283B;
   --ink-navy-soft: #253651;
   --white: #FFFFFF;
-  --paper: #F6F4EE;
-  --paper-line: #E2E1DB;
-  --signal-blue: #294CE5;
-  --signal-blue-dark: #203BC0;
+  --paper: #F8F4EB;
+  --paper-line: #E6DFD2;
+  --signal-blue: #BD431F;
+  --signal-blue-dark: #9F3417;
   --violet: #6548C6;
   --text-primary: #202B3D;
   --text-muted: #596579;
@@ -14,7 +14,7 @@
   --success: #27805A;
   --error: #BF4B45;
   --warning: #A96A18;
-  --accent-warm: #F5C85B;
+  --accent-warm: #FF7847;
 
   /* Type */
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
