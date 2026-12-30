@@ -17,7 +17,7 @@
   --accent-warm: #C77953;
 
   /* Type */
-  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
   --font-accent: "Source Serif 4", Georgia, serif;
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -42,8 +42,8 @@
   --space-9: 96px;
 
   /* Shape */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --shadow-card: 0 2px 5px rgba(24, 59, 54, 0.06), 0 10px 24px rgba(24, 59, 54, 0.08);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-card: 0 2px 5px rgba(32, 48, 68, 0.05), 0 10px 24px rgba(32, 48, 68, 0.07);
   --max-width: 1180px;
 }

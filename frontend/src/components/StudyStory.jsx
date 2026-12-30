@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { BookOpen, Check, FileText, MessageCircle, RotateCcw, Sparkles } from 'lucide-react'
-
-const papers = [
-  { title: 'Past paper', detail: 'Exam practice', icon: FileText },
-  { title: 'Lecture notes', detail: 'Class notes', icon: BookOpen },
-  { title: 'Study guide', detail: 'Revision', icon: FileText },
-]
+import { Check, MessageCircle, RotateCcw } from 'lucide-react'
+import studyDesk from '../assets/study-notes.jpg'
+import library from '../assets/hero-optimized.jpg'
 
 export default function StudyStory() {
   const [stage, setStage] = useState('problem')
@@ -39,23 +35,22 @@ export default function StudyStory() {
 
   return (
     <div className="study-story" data-stage={stage}>
-      <div className="story-window" aria-hidden="true">
+      <div className="story-window" data-stage={stage}>
+        <img
+          key={stage}
+          className="story-photo"
+          src={stage === 'problem' ? studyDesk : library}
+          alt={stage === 'problem' ? 'A student sorting through printed study notes at a desk.' : 'A student working in a campus library.'}
+        />
+        <div className="story-photo-shade" aria-hidden="true" />
         <div className="story-window-bar">
-          <span className="story-window-dots"><i /><i /><i /></span>
-          <strong>{stage === 'problem' ? 'Study desk' : 'Coursebase library'}</strong>
-          <span className="story-window-mark">{stage === 'solution' ? <Check size={15} /> : '···'}</span>
+          <span>Coursebase field note</span>
+          <span className="story-window-mark">{stage === 'solution' ? <Check size={15} /> : '01'}</span>
         </div>
-        <div className="story-canvas">
-          <div className="story-canvas-label">{stage === 'problem' ? 'Files everywhere' : 'Your resource library'}</div>
-          {papers.map(({ title, detail, icon: Icon }, index) => (
-            <div className={'story-paper story-paper-' + index} key={title}>
-              <span className="story-paper-icon"><Icon size={20} /></span>
-              <span className="story-paper-copy"><strong>{title}</strong><small>{detail}</small></span>
-              <span className="story-paper-lines"><i /><i /><i /></span>
-            </div>
-          ))}
-          <div className="story-message"><MessageCircle size={17} /><span>Anyone have the past paper?</span></div>
-          <div className="story-success"><Sparkles size={17} /><span>Resources organized</span></div>
+        <div className="story-photo-caption" aria-live="polite">
+          <span>{stage === 'problem' ? 'Before' : 'After'}</span>
+          <strong>{stage === 'problem' ? 'The search takes over.' : 'Your next step is in reach.'}</strong>
+          {stage === 'problem' && <small><MessageCircle size={14} /> “Anyone have the past paper?”</small>}
         </div>
       </div>
       <div className="story-controls" aria-label="Explore the study story">
