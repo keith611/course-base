@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { getDocument, createOrder } from '../services/api.js'
-import { PAYMENT_METHODS } from '../services/payments.js'
+import { createPolarCheckout } from '../services/payments.js'
+import { USE_MOCK } from '../config/api.js'
+import { ExternalLink } from 'lucide-react'
 import { useToast } from '../components/Toast.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
+import { formatPrice } from '../services/formatPrice.js'
 
 export default function Checkout() {
   const { id } = useParams()
@@ -12,22 +15,46 @@ export default function Checkout() {
   const { customer } = useCustomerAuth()
 
   const [doc, setDoc] = useState(null)
-  const method = 'card'
+  const [loadError, setLoadError] = useState(false)
+  const [orderId, setOrderId] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
-  useEffect(() => { getDocument(id).then(setDoc) }, [id])
+  useEffect(() => {
+    let active = true
+    setDoc(null)
+    setLoadError(false)
+    setOrderId(null)
+    getDocument(id).then((value) => { if (active) setDoc(value) })
+      .catch(() => { if (active) setLoadError(true) })
+    return () => { active = false }
+  }, [id])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitting(true)
     try {
-      const order = await createOrder({ documentId: id })
-      navigate(`/pay/${order.id}`, { state: { method } })
+      const currentOrderId = orderId || (await createOrder({ documentId: id })).id
+      setOrderId(currentOrderId)
+      if (USE_MOCK) {
+        navigate(`/pay/${currentOrderId}`, { state: { method: 'card' } })
+        return
+      }
+      const { checkoutUrl } = await createPolarCheckout(currentOrderId)
+      if (!checkoutUrl) throw new Error('The hosted checkout is unavailable. Please try again.')
+      window.location.assign(checkoutUrl)
     } catch (err) {
       showToast(err.message || 'Could not start checkout. Try again.', 'error')
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (loadError) {
+    return <div className="container section"><div className="state-panel">
+      <h1>Resource unavailable</h1>
+      <p>We couldn’t load this document for checkout.</p>
+      <Link className="btn btn-primary" to="/browse">Browse resources</Link>
+    </div></div>
   }
 
   if (!doc) {
@@ -44,30 +71,30 @@ export default function Checkout() {
           <div className="form-field">
             <span className="form-label">Purchase account</span>
             <div className="checkout-account-email">{customer?.email}</div>
-            <div className="form-hint">Your receipt and access link will be sent to this email.</div>
+            <div className="form-hint">This is the account associated with your purchase.</div>
           </div>
 
-          <h3 style={{ marginTop: 28 }}>Payment method</h3>
+          <h3 style={{ marginTop: 28 }}>Hosted checkout</h3>
           <div className="payment-methods">
-            {PAYMENT_METHODS.map((m) => (
-              <div key={m.id} className="payment-method selected">
+              <div className="payment-method selected">
                 <div>
-                  <div className="payment-method-label">{m.label}</div>
-                  <div style={{ fontSize: 'var(--step--1)', color: 'var(--text-muted)' }}>{m.hint}</div>
+                  <div className="payment-method-label">Polar checkout</div>
+                  <div style={{ fontSize: 'var(--step--1)', color: 'var(--text-muted)' }}>
+                    Continue to Polar to choose an available payment method and complete your purchase.
+                  </div>
                 </div>
               </div>
-            ))}
           </div>
 
         </div>
 
         <div className="summary-card">
           <h3 style={{ marginTop: 0 }}>Order summary</h3>
-          <div className="summary-row"><span>{doc.title}</span><span>${doc.price.toFixed(2)}</span></div>
-          <div className="summary-row"><span>Payment method</span><span>{PAYMENT_METHODS.find((m) => m.id === method)?.label}</span></div>
-          <div className="summary-total"><span>Total</span><span>${doc.price.toFixed(2)}</span></div>
+          <div className="summary-row"><span>{doc.title}</span><span>{formatPrice(doc.price, doc.currency)}</span></div>
+          <div className="summary-row"><span>Purchase type</span><span>One-time</span></div>
+          <div className="summary-total"><span>Total</span><span>{formatPrice(doc.price, doc.currency)}</span></div>
           <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 20 }} disabled={submitting}>
-            {submitting ? 'Starting checkout…' : 'Pay by card'}
+            {submitting ? 'Starting checkout…' : <>{USE_MOCK ? 'Continue to demo checkout' : 'Continue to Polar'} <ExternalLink size={16} /></>}
           </button>
         </div>
       </form>

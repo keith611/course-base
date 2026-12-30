@@ -9,6 +9,7 @@ import Account from './pages/Account.jsx'
 import FaqPage from './pages/Faq.jsx'
 import DocumentDetails from './pages/DocumentDetails.jsx'
 import Checkout from './pages/Checkout.jsx'
+import HostedCheckoutReturn from './pages/HostedCheckoutReturn.jsx'
 import PaymentProcessing from './pages/PaymentProcessing.jsx'
 import { PaymentSuccess, PaymentFailed } from './pages/PaymentResult.jsx'
 import { PurchaseAccess, RecoverPurchases, RedeemPurchases } from './pages/Access.jsx'
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/categories" element={<Categories />} />
               <Route path="/documents/:id" element={<DocumentDetails />} />
               <Route path="/checkout/:id" element={<RequireCustomer><Checkout /></RequireCustomer>} />
+              <Route path="/checkout/return/:orderId" element={<RequireCustomer><HostedCheckoutReturn /></RequireCustomer>} />
               <Route path="/pay/:orderId" element={<PaymentProcessing />} />
               <Route path="/pay/:orderId/success" element={<PaymentSuccess />} />
               <Route path="/pay/:orderId/failed" element={<PaymentFailed />} />

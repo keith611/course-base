@@ -33,6 +33,14 @@ class PaymentCreateRequest(BaseModel):
     provider: Literal["card"]
 
 
+class PolarCheckoutRequest(BaseModel):
+    orderId: str
+
+
+class PolarCheckoutResponse(BaseModel):
+    checkoutUrl: str
+
+
 class PaymentCreateResponse(BaseModel):
     orderId: str
     status: str

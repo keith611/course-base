@@ -25,6 +25,15 @@ export const PAYMENT_METHODS = [
   { id: 'card', label: 'Visa / Mastercard', hint: 'Pay by debit or credit card' },
 ]
 
+// Hosted checkout contract
+// POST /api/payments/polar/checkout  { orderId: string }
+// Response                          { checkoutUrl: string }
+// orderId is the UUID returned by POST /api/orders.
+export async function createPolarCheckout(orderId) {
+  if (USE_MOCK) return null
+  return postJson('/payments/polar/checkout', { orderId })
+}
+
 async function postJson(path, body) {
   const token = getCustomerToken()
   const res = await fetch(`${BASE_URL}${path}`, {
