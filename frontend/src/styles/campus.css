@@ -89,7 +89,7 @@
 .home-page .steps .step-item { border-radius: 15px; background: var(--paper); }
 .cover-paper { --cover-color: #f6dfcc; --cover-ink: #803c22; }
 .cover-notes { --cover-color: #dce6ef; --cover-ink: #304e69; }
-.cover-guide { --cover-color: #e7dfef; --cover-ink: #59446f; }
+.cover-guide { --cover-color: #e9e1d3; --cover-ink: #754735; }
 .cover-resource { --cover-color: #d9e9df; --cover-ink: #345c46; }
 .doc-card { border-radius: 15px; }
 .doc-card .doc-card-thumb.has-placeholder { background: var(--cover-color, #f6dfcc); overflow: hidden; }

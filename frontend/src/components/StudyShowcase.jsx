@@ -103,7 +103,7 @@ export default function StudyShowcase() {
               <svg viewBox="0 0 180 66" preserveAspectRatio="none">
                 <path d="M12 7v48h154" fill="none" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M16 47 48 36 78 39 112 20 161 9" pathLength="1" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M16 31 47 36 80 25 113 33 161 19" fill="none" stroke="#8A9FFF" strokeWidth="2" strokeDasharray="4 4" />
+                <path d="M16 31 47 36 80 25 113 33 161 19" fill="none" stroke="#A3472B" strokeWidth="2" strokeDasharray="4 4" />
               </svg>
             ) : selected === 1 ? (
               <div className="figure-notes"><i /><i /><i /><i /></div>

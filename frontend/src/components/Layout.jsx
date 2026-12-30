@@ -153,7 +153,7 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <h4>Coursebase</h4>
-            <p style={{ color: '#B9C6E6', maxWidth: '32ch' }}>
+            <p style={{ color: 'var(--text-inverse)', maxWidth: '32ch' }}>
               University past papers, notes and revision materials from institutions around the world.
             </p>
           </div>

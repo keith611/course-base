@@ -25,7 +25,7 @@
 .collection-card:hover .collection-link svg { transform: translateX(4px); }
 .site-shell .btn:active, .story-stage-buttons button:active, .story-replay:active { transform: scaleX(.985) scaleY(.94); }
 .campus-hero .search-bar { transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms cubic-bezier(.2,.75,.25,1); }
-.campus-hero .search-bar:focus-within { border-color: var(--signal-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-blue) 18%, transparent), 0 12px 28px #3c2e7e1d; }
+.campus-hero .search-bar:focus-within { border-color: var(--signal-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-blue) 18%, transparent), 0 12px 28px #2030441d; }
 .campus-hero .search-leading-icon, .campus-hero .search-bar .btn svg { transition: transform 260ms cubic-bezier(.2,.8,.25,1.25), color 180ms ease; }
 .campus-hero .search-bar:focus-within .search-leading-icon { color: var(--signal-blue); transform: scale(.88); }
 .campus-hero .search-bar:focus-within .btn svg { transform: rotate(-12deg) scale(.9); }

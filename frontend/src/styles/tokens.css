@@ -1,20 +1,20 @@
 :root {
   /* Color */
-  --ink-navy: #211B49;
-  --ink-navy-soft: #253651;
-  --white: #FFFFFF;
-  --paper: #F4F2FF;
-  --paper-line: #E2DEF2;
-  --signal-blue: #563EF0;
-  --signal-blue-dark: #4530D4;
-  --violet: #6548C6;
-  --text-primary: #252044;
-  --text-muted: #605D76;
-  --text-inverse: #E8EDFA;
-  --success: #27805A;
-  --error: #BF4B45;
-  --warning: #A96A18;
-  --accent-warm: #FF7847;
+  --ink-navy: #203044;
+  --ink-navy-soft: #34445A;
+  --white: #FFFCF5;
+  --paper: #F3EFE5;
+  --paper-line: #DED8CA;
+  --signal-blue: #A3472B;
+  --signal-blue-dark: #87371F;
+  --violet: #637080;
+  --text-primary: #203044;
+  --text-muted: #637080;
+  --text-inverse: #F7F0E5;
+  --success: #347453;
+  --error: #B94B43;
+  --warning: #94630E;
+  --accent-warm: #C77953;
 
   /* Type */
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;

@@ -16,14 +16,14 @@
   top: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: #dce4ff;
+  background: #e8e0d1;
 }
 
 .showcase-orbit::after {
   content: "";
   position: absolute;
   inset: 12px;
-  border: 1px solid #b8c7ff;
+  border: 1px solid #d4cab8;
   border-radius: 50%;
 }
 
@@ -32,7 +32,7 @@
   width: 39px;
   top: 13%;
   left: 12%;
-  color: #3658ee;
+  color: #a3472b;
 }
 
 .showcase-sheet, .showcase-sheet-back, .showcase-sheet-mid {
@@ -45,25 +45,25 @@
 }
 
 .showcase-sheet-back {
-  background: #f4c85d;
+  background: #f0d8a8;
   transform: translate(-43%, -48%) rotate(13deg);
-  border: 1px solid #d6ad4a;
-  box-shadow: 0 10px 22px #263b7230;
+  border: 1px solid #d3b474;
+  box-shadow: 0 10px 22px #20304430;
 }
 
 .showcase-sheet-mid {
-  background: #b7c7ff;
+  background: #b8c7c1;
   transform: translate(-54%, -48%) rotate(-13deg);
-  border: 1px solid #9aaff4;
+  border: 1px solid #9aada4;
 }
 
 .showcase-sheet {
   transform: translate(-50%, -50%) rotate(-5deg);
-  background: #fffef9;
-  border: 1px solid #d7dbea;
-  color: #182641;
+  background: #fffcf5;
+  border: 1px solid #ded8ca;
+  color: #203044;
   padding: clamp(16px, 1.8vw, 25px);
-  box-shadow: 0 16px 32px #22397032;
+  box-shadow: 0 16px 32px #20304432;
   overflow: hidden;
 }
 
@@ -71,7 +71,7 @@
   display: flex;
   justify-content: space-between;
   gap: 4px;
-  color: #294ce5;
+  color: #a3472b;
   font-size: clamp(7px, 0.65vw, 9px);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -79,12 +79,12 @@
 
 .sheet-rule {
   height: 2px;
-  background: #294ce5;
+  background: #a3472b;
   margin: 8px 0 16px;
 }
 
 .sheet-type {
-  color: #52617a;
+  color: #637080;
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -101,16 +101,16 @@
 
 .sheet-code {
   font-size: 8px;
-  color: #596579;
+  color: #637080;
   font-weight: 600;
   letter-spacing: 0.035em;
 }
 
 .sheet-figure {
-  color: #294ce5;
+  color: #a3472b;
   margin-top: 12px;
   height: 23%;
-  background: #edf1ff;
+  background: #eee9df;
   border-radius: 3px;
 }
 
@@ -135,7 +135,7 @@
   display: block;
   height: 3px;
   width: 85%;
-  background: #a8b8ff;
+  background: #a8b9ad;
   border-radius: 2px;
 }
 
@@ -151,7 +151,7 @@
 .figure-steps span {
   font-size: 9px;
   font-weight: 700;
-  border: 1px solid #9caeff;
+  border: 1px solid #9aada4;
   border-radius: 4px;
   padding: 3px;
 }
@@ -159,7 +159,7 @@
 .figure-steps i {
   width: 10px;
   height: 1px;
-  background: #9caeff;
+  background: #9aada4;
 }
 
 .sheet-lines {
@@ -172,7 +172,7 @@
   display: block;
   height: 3px;
   border-radius: 2px;
-  background: #dce1eb;
+  background: #d9d9d2;
 }
 
 .sheet-lines i:last-child {
@@ -190,9 +190,9 @@
   border-radius: 50%;
   background: #ffcf60;
   border: 1px solid #d7a93f;
-  color: #29334b;
+  color: #203044;
   transform: rotate(12deg);
-  box-shadow: 0 5px 12px #263b7226;
+  box-shadow: 0 5px 12px #20304426;
   align-content: center;
   line-height: 1.1;
 }

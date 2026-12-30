@@ -23,21 +23,21 @@ body {
 }
 
 .site-shell[data-theme="dark"] {
-  --ink-navy: #EAF0FF;
-  --ink-navy-soft: #243651;
-  --white: #1D2A40;
-  --paper: #142036;
-  --paper-line: #35445E;
-  --signal-blue: #FF946C;
-  --signal-blue-dark: #FFB092;
-  --violet: #C4B4FF;
-  --text-primary: #EAF0FF;
-  --text-muted: #B0BDD3;
-  --text-inverse: #E8EDFA;
-  --success: #72C99B;
-  --error: #FF9386;
-  --warning: #E9BB69;
-  --accent-warm: #F5C85B;
+  --ink-navy: #F3EEE4;
+  --ink-navy-soft: #C8D0D6;
+  --white: #1D2A35;
+  --paper: #14212B;
+  --paper-line: #394956;
+  --signal-blue: #F0A17D;
+  --signal-blue-dark: #FFB99B;
+  --violet: #D2BEA7;
+  --text-primary: #E7EDF0;
+  --text-muted: #B0BDC5;
+  --text-inverse: #F3EEE4;
+  --success: #82C99A;
+  --error: #F08D7D;
+  --warning: #E4BB70;
+  --accent-warm: #F0A17D;
   --shadow-card: 0 3px 8px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(0, 0, 0, 0.18);
   background: var(--paper);
   color: var(--text-primary);
@@ -49,7 +49,7 @@ body {
 }
 
 .site-shell[data-theme="dark"] .hero {
-  background: #172820;
+  background: #172A31;
 }
 
 .site-shell[data-theme="dark"] .hero h1 {
