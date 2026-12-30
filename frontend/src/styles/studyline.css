@@ -215,12 +215,14 @@
   .site-header > .container { height: 58px; gap: 6px; }
   .site-header .brand { flex-shrink: 0; font-size: 18px; gap: 4px; }
   .site-header .brand-mark { width: 25px; height: 25px; }
-  .site-header .header-actions { flex-shrink: 0; gap: 3px; }
-  .site-header .account-link { width: 31px; min-width: 31px; flex-basis: 31px; padding: 0; min-height: 31px; }
+  .site-header .header-actions { flex-shrink: 0; gap: 7px; }
+  .site-header .account-link { width: 34px; min-width: 34px; flex-basis: 34px; height: 34px; padding: 0; min-height: 34px; }
   .site-header .account-link-label, .site-header .get-started-arrow { display: none; }
   .site-header .account-link > svg:first-child { display: block; }
-  .site-header .library-link, .site-header .cart-link, .site-header .theme-toggle { width: 30px; height: 30px; min-height: 30px; flex-basis: 30px; }
-  .site-header .cart-link svg, .site-header .library-link svg, .site-header .theme-toggle svg { width: 16px; height: 16px; }
+  .site-header .library-link, .site-header .cart-link, .site-header .theme-toggle { width: 34px; height: 34px; min-height: 34px; flex-basis: 34px; }
+  .site-header .cart-link svg, .site-header .library-link svg, .site-header .theme-toggle svg { width: 17px; height: 17px; }
+  .site-header .cart-count { top: 1px; right: 1px; min-width: 17px; height: 17px; padding: 0 3px; border-color: var(--paper); font-size: 10px; }
+  .site-header .nav-toggle { width: 28px; height: 34px; flex: 0 0 28px; display: grid; place-items: center; padding: 0; }
   .campus-hero .search-bar select { max-width: 85px; font-size: 11px; }
   .campus-hero .search-leading-icon { display: none; }
   .campus-hero .search-bar .btn { padding: 9px 10px; font-size: 13px; }
@@ -272,8 +274,10 @@
 @media (max-width: 360px) {
   .site-header .brand { font-size: 17px; }
   .site-header .brand-mark { width: 23px; height: 23px; }
-  .site-header .header-actions { gap: 2px; }
-  .site-header .library-link, .site-header .cart-link, .site-header .theme-toggle { width: 28px; height: 28px; min-height: 28px; flex-basis: 28px; }
+  .site-header .header-actions { gap: 5px; }
+  .site-header .library-link, .site-header .cart-link, .site-header .theme-toggle { width: 30px; height: 30px; min-height: 30px; flex-basis: 30px; }
+  .site-header .account-link { width: 30px; min-width: 30px; flex-basis: 30px; height: 30px; min-height: 30px; }
+  .site-header .nav-toggle { width: 24px; height: 30px; flex-basis: 24px; }
   .campus-hero .hero-copy h1 { font-size: 2.2rem; }
   .campus-hero .search-bar select { max-width: 72px; padding-left: 5px; }
   .campus-hero .search-bar .btn { padding: 9px 8px; }
