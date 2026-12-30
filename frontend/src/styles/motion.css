@@ -71,16 +71,39 @@
   from { opacity: 0; transform: rotate(-45deg) scale(.55); }
   to { opacity: 1; transform: rotate(0) scale(1); }
 }
+.account-layout .account-form-panel { animation: account-panel-in 500ms cubic-bezier(.2,.75,.25,1) both; }
+.account-showcase { animation: account-panel-in 600ms cubic-bezier(.2,.75,.25,1) 70ms both; }
+@keyframes account-panel-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.account-form-panel .account-tabs button { transition: color 180ms ease, background-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.2,.8,.25,1.2); }
+.account-form-panel .account-tabs button:active { transform: scale(.97); }
+.account-form-panel .account-input > svg { transition: color 180ms ease, transform 220ms cubic-bezier(.2,.8,.25,1.2); }
+.account-form-panel .account-input:focus-within > svg { color: var(--signal-blue); transform: translateY(-50%) scale(1.08); }
+.account-input .password-visibility { transition: color 180ms ease, background-color 180ms ease, transform 220ms cubic-bezier(.2,.8,.25,1.2); }
+.account-input .password-visibility:active { transform: translateY(-50%) scale(.9); }
+.password-visibility svg { animation: icon-swap-in 220ms cubic-bezier(.2,.8,.25,1.2) both; }
+.account-error { animation: account-error-in 260ms ease-out both; }
+@keyframes account-error-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.account-form-panel .btn-block svg { transition: transform 220ms cubic-bezier(.2,.8,.25,1.2); }
+.account-form-panel .btn-block:hover svg { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) {
   .campus-hero .hero-copy > *, .campus-gallery, .gallery-photo { animation: none !important; }
   .gallery-progress span.running { animation: none; }
   .home-page > [data-reveal] { opacity: 1; transform: none; transition: none; }
   .home-collections[data-reveal="visible"] .collection-card, .home-steps[data-reveal="visible"] .step-item,
   .home-why[data-reveal="visible"] .why-feature, .home-why[data-reveal="visible"] .catalog-stats > div strong,
-  .story-description-text, .story-window-mark svg { animation: none !important; }
+  .story-description-text, .story-window-mark svg, .account-layout .account-form-panel,
+  .account-showcase, .password-visibility svg, .account-error, .account-password-shake { animation: none !important; }
   .campus-hero .search-bar, .campus-hero .search-leading-icon, .campus-hero .search-bar .btn svg,
-  .site-header .nav-toggle svg { transition: none !important; }
+  .site-header .nav-toggle svg, .account-form-panel .account-tabs button, .account-form-panel .account-input > svg,
+  .account-input .password-visibility, .account-form-panel .btn-block svg { transition: none !important; }
   .collection-card:hover, .collection-card:focus-visible, .collection-card:hover img, .collection-card:focus-visible img,
   .collection-card:hover .collection-link svg, .site-shell .btn:active, .story-stage-buttons button:active,
-  .story-replay:active { transform: none; }
+  .story-replay:active, .account-form-panel .account-tabs button:active,
+  .account-input .password-visibility:active { transform: none; }
 }
