@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { LogOut, UserRound } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight, BookOpen, Download, FileText, LogOut, Mail, LockKeyhole, UserRound } from 'lucide-react'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
+import studyPhoto from '../assets/hero-optimized.jpg'
 
 export default function Account() {
     const { customer, loading, login, register, logout } = useCustomerAuth()
@@ -54,11 +55,28 @@ export default function Account() {
     }
 
     return (
-        <div className="container section account-page">
-            <section className="account-panel">
-                <div className="account-icon"><UserRound size={22} /></div>
+        <div className="account-experience">
+          <div className="container">
+            <div className="account-layout">
+              <aside className="account-showcase">
+                <div className="account-showcase-copy">
+                  <span className="account-showcase-kicker"><BookOpen size={15} /> Student resource library</span>
+                  <h2>Your next study session starts here.</h2>
+                  <p>Find course materials, preview documents and return to your purchases whenever you need them.</p>
+                </div>
+                <div className="account-showcase-photo">
+                  <img src={studyPhoto} alt="" />
+                  <div className="account-photo-label"><FileText size={17} /> Papers, notes & guides</div>
+                </div>
+                <div className="account-showcase-features">
+                  <span><FileText size={16} /> Document previews</span>
+                  <span><Download size={16} /> Digital downloads</span>
+                </div>
+              </aside>
+              <section className="account-panel account-form-panel">
+                <p className="section-kicker">Coursebase account</p>
                 <h1>{mode === 'register' ? 'Create your account' : 'Welcome back'}</h1>
-                <p>{mode === 'register' ? 'Browse freely. Sign in is only required when you buy.' : 'Sign in to continue to your purchase.'}</p>
+                <p className="account-intro">{mode === 'register' ? 'Set up your student account to purchase and access resources.' : 'Sign in to access your account and study resources.'}</p>
 
                 <div className="account-tabs" role="tablist" aria-label="Account access">
                     <button
@@ -85,47 +103,53 @@ export default function Account() {
                     {mode === 'register' && (
                         <div className="form-field">
                             <label htmlFor="customer-name">Full name</label>
-                            <input
+                            <div className="account-input"><UserRound size={18} aria-hidden="true" /><input
                                 id="customer-name"
                                 type="text"
                                 autoComplete="name"
+                                placeholder="Your full name"
                                 value={fullName}
                                 onChange={(event) => setFullName(event.target.value)}
                                 required
-                            />
+                            /></div>
                         </div>
                     )}
                     <div className="form-field">
                         <label htmlFor="customer-email">Email address</label>
-                        <input
+                        <div className="account-input"><Mail size={18} aria-hidden="true" /><input
                             id="customer-email"
                             type="email"
                             autoComplete="email"
+                            placeholder="you@example.com"
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             required
-                        />
+                        /></div>
                     </div>
                     <div className="form-field">
                         <label htmlFor="customer-password">Password</label>
-                        <input
+                        <div className="account-input"><LockKeyhole size={18} aria-hidden="true" /><input
                             id="customer-password"
                             type="password"
+                            placeholder="Enter your password"
                             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                             minLength={8}
                             maxLength={72}
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             required
-                        />
+                        /></div>
                         {mode === 'register' && <div className="form-hint">Use at least 8 characters.</div>}
                     </div>
                     {error && <div className="form-error account-error" role="alert">{error}</div>}
                     <button className="btn btn-primary btn-block" disabled={submitting}>
-                        {submitting ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'}
+                        {submitting ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'} <ArrowRight size={17} />
                     </button>
                 </form>
-            </section>
+                <div className="account-browse-link"><Link to="/browse">Explore resources first <ArrowUpRight size={15} /></Link></div>
+              </section>
+            </div>
+          </div>
         </div>
     )
 }

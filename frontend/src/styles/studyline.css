@@ -348,3 +348,73 @@
 @media (prefers-reduced-motion: reduce) {
   .story-paper, .story-canvas, .story-message, .story-success { transition: none; }
 }
+
+/* Account screens */
+.account-experience { background: var(--paper); padding: clamp(32px, 5vw, 72px) 0; }
+.account-experience > .container { max-width: 1080px; }
+.account-layout {
+  display: grid; grid-template-columns: .95fr 1.05fr; overflow: hidden; border: 1px solid var(--paper-line);
+  border-radius: 26px; background: var(--white); box-shadow: 0 18px 48px #33266f18;
+}
+.account-showcase {
+  display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: clamp(24px, 3.5vw, 42px);
+  background: linear-gradient(145deg, #28204f, #5438cf); color: white;
+}
+.account-showcase-kicker {
+  display: inline-flex; align-items: center; gap: 7px; border: 1px solid #ffffff40; border-radius: 20px;
+  padding: 5px 10px; color: #f1ecff; font-size: 11px; font-weight: 650; letter-spacing: .04em;
+}
+.account-showcase h2 { color: white; font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 750; letter-spacing: -.055em; margin: 15px 0 9px; }
+.account-showcase p { color: #e1dafb; font-size: .95rem; margin: 0; }
+.account-showcase-photo { position: relative; overflow: hidden; border-radius: 17px; aspect-ratio: 1.65; background: #7760d2; }
+.account-showcase-photo img { width: 100%; height: 100%; object-fit: cover; }
+.account-photo-label {
+  position: absolute; bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 11px; border-radius: 10px; background: white; color: #28204f; font-size: 12px; font-weight: 700;
+}
+.account-photo-label svg { color: #563ef0; }
+.account-showcase-features { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-showcase-features span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #ffffff30;
+  border-radius: 18px; background: #ffffff12; color: #f1ecff; font-size: 12px; font-weight: 600;
+}
+.account-layout .account-form-panel { width: 100%; max-width: none; padding: clamp(26px, 4vw, 48px); border: 0; border-radius: 0; box-shadow: none; }
+.account-form-panel h1 { font-size: clamp(2rem, 3.5vw, 2.9rem); font-weight: 750; letter-spacing: -.055em; margin: 0 0 8px; }
+.account-form-panel .account-intro { margin: 0; font-size: .95rem; }
+.account-form-panel .account-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 22px 0;
+  border: 1px solid var(--paper-line); border-radius: 25px; background: var(--paper);
+}
+.account-form-panel .account-tabs button { border: 0; border-radius: 20px; padding: 9px 5px; color: var(--text-muted); }
+.account-form-panel .account-tabs button.active { background: var(--white); color: var(--signal-blue); box-shadow: 0 2px 6px #33266f19; }
+.account-form-panel .form-field { margin-bottom: 16px; }
+.account-input { position: relative; }
+.account-input > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.account-form-panel .account-input input {
+  min-height: 46px; padding: 10px 12px 10px 41px; border-radius: 12px; background: var(--white); color: var(--text-primary);
+}
+.account-form-panel .account-input input::placeholder { color: var(--text-muted); opacity: .75; }
+.account-form-panel .account-input input:focus { box-shadow: 0 0 0 3px #765ff32b; }
+.account-form-panel .btn-block { min-height: 46px; border-radius: 24px; gap: 9px; }
+.account-browse-link { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--paper-line); text-align: center; }
+.account-browse-link a { display: inline-flex; align-items: center; gap: 6px; color: var(--signal-blue); font-size: .875rem; font-weight: 650; }
+.account-browse-link a:hover { text-decoration: underline; }
+.account-summary { border-radius: 22px; }
+@media (min-width: 761px) and (max-height: 800px) {
+  .account-experience { padding: 30px 0; }
+  .account-layout .account-form-panel { padding: 28px 36px; }
+  .account-form-panel .account-tabs { margin: 16px 0; }
+  .account-form-panel .form-field { margin-bottom: 12px; }
+}
+@media (max-width: 760px) {
+  .account-layout { grid-template-columns: 1fr; }
+  .account-layout .account-form-panel { grid-row: 1; }
+  .account-showcase { gap: 10px; padding: 22px; }
+  .account-showcase h2 { font-size: 1.8rem; margin: 8px 0 4px; }
+  .account-showcase-photo, .account-showcase-features { display: none; }
+}
+@media (max-width: 480px) {
+  .account-experience { padding: 18px 0; }
+  .account-layout { border-radius: 18px; }
+  .account-layout .account-form-panel { padding: 22px; }
+}
