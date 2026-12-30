@@ -4,14 +4,18 @@ import { ArrowUpRight, BarChart3, BookOpen, Briefcase, Calculator, Check, Cpu, F
 import { useCart } from '../contexts/CartContext.jsx'
 import { RatingSummary } from './ReviewControls.jsx'
 import SaveResourceButton from './SaveResourceButton.jsx'
+import paperPhoto from '../assets/study-together.jpg'
+import notesPhoto from '../assets/study-notes.jpg'
+import guidePhoto from '../assets/study-group.jpg'
 
-export function DocumentCard({ doc }) {
+export function DocumentCard({ doc, decorativeCover = false }) {
   const { items, addItem } = useCart()
   const isInCart = items.some((item) => String(item.id) === String(doc.id))
   const coverType = doc.documentType?.toLowerCase() || ''
   const cover = coverType.includes('paper') ? 'paper'
     : coverType.includes('note') ? 'notes'
     : coverType.includes('guide') ? 'guide' : 'resource'
+  const coverPhoto = cover === 'paper' ? paperPhoto : cover === 'notes' ? notesPhoto : guidePhoto
 
   return (
     <article className={`doc-card cover-${cover}`}>
@@ -21,6 +25,7 @@ export function DocumentCard({ doc }) {
             ? <img src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
             : (
               <>
+                {decorativeCover && <img className="placeholder-photo" src={coverPhoto} alt="" loading="lazy" />}
                 <div className="doc-placeholder" aria-hidden="true">
                   <FileText size={22} strokeWidth={1.5} />
                   <strong>{doc.courseCode || 'Document'}</strong>
@@ -118,15 +123,17 @@ export function CategoryPill({ category, documentCount, index = 0 }) {
   )
 }
 
-export function SearchBar({ defaultValue = '', onSubmit, placeholder }) {
+export function SearchBar({ defaultValue = '', onSubmit, placeholder, categories }) {
   const [value, setValue] = useState(defaultValue)
+  const [categoryId, setCategoryId] = useState('')
   useEffect(() => { setValue(defaultValue) }, [defaultValue])
   return (
     <form
       className="search-bar"
       role="search"
-      onSubmit={(e) => { e.preventDefault(); onSubmit(value) }}
+      onSubmit={(e) => { e.preventDefault(); onSubmit(value, categoryId) }}
     >
+      {categories && <Search className="search-leading-icon" size={19} aria-hidden="true" />}
       <input
         type="text"
         value={value}
@@ -134,6 +141,12 @@ export function SearchBar({ defaultValue = '', onSubmit, placeholder }) {
         placeholder={placeholder || 'Search university, course, subject or past paper...'}
         aria-label="Search documents"
       />
+      {categories && (
+        <select aria-label="Search by subject" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">All subjects</option>
+          {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </select>
+      )}
       <button type="submit" className="btn btn-primary">
         <Search size={18} /> Search
       </button>

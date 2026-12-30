@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Pause, Play } from 'lucide-react'
 import library from '../assets/hero-optimized.jpg'
 import group from '../assets/study-group.jpg'
 import together from '../assets/study-together.jpg'
@@ -58,6 +58,10 @@ export default function CampusGallery() {
       <div className="gallery-badge" aria-hidden="true">
         <span><BookOpen size={19} /></span>
         <div><strong>Study collection</strong><small>Notes, papers and guides</small></div>
+      </div>
+      <div className="gallery-preview-badge" aria-hidden="true">
+        <span><Eye size={18} /></span>
+        <div><strong>Document previews</strong><small>Explore sample pages</small></div>
       </div>
       <div className="gallery-controls" aria-label="Campus photo gallery">
         <div className="gallery-dots">

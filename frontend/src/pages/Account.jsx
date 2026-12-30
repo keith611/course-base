@@ -1,12 +1,17 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { LogOut, UserRound } from 'lucide-react'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 
 export default function Account() {
     const { customer, loading, login, register, logout } = useCustomerAuth()
     const navigate = useNavigate()
-    const [mode, setMode] = useState('register')
+    const [params] = useSearchParams()
+    const [mode, setMode] = useState(params.get('mode') === 'login' ? 'login' : 'register')
+    useEffect(() => {
+        setMode(params.get('mode') === 'login' ? 'login' : 'register')
+        setError('')
+    }, [params])
     const [fullName, setFullName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')

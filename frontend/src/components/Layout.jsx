@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Bookmark, Menu, Moon, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, Bookmark, LifeBuoy, Mail, Menu, Moon, Search, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { USE_MOCK } from '../config/api.js'
@@ -10,6 +10,8 @@ const NAV_LINKS = [
   { to: '/categories', label: 'Subjects' },
   { to: '/#how-it-works', label: 'How it works' },
   { to: '/faq', label: 'FAQ' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 export default function Layout() {
@@ -38,8 +40,8 @@ export default function Layout() {
       <header className="site-header">
         <div className="campus-topbar">
           <div className="container">
-            <span><span className="topbar-dot" /> Student resource marketplace</span>
-            <Link to="/browse">Explore the resource library <span aria-hidden="true">→</span></Link>
+            <Link className="topbar-contact" to="/contact"><Mail size={13} /> Coursebase support</Link>
+            <Link to="/browse"><span className="topbar-new">Explore</span> Discover study resources <span aria-hidden="true">→</span></Link>
           </div>
         </div>
         <div className="container">
@@ -57,13 +59,15 @@ export default function Layout() {
             ))}
           </nav>
           <div className="header-actions">
+            <Link to="/browse" className="header-search" aria-label="Search resources" title="Search resources"><Search size={19} /></Link>
             <Link to="/library" className="library-link" aria-label="Study library" title="Study library"
               onClick={() => setOpen(false)}><Bookmark size={19} /><span>Library</span></Link>
+            {!customer && <Link className="header-login" to="/account?mode=login" onClick={() => setOpen(false)}><UserRound size={17} /> Log in</Link>}
             <Link
               to="/account"
               className="account-link"
-              aria-label={customer ? 'Account' : 'Sign in'}
-              title={customer ? 'Account' : 'Sign in'}
+              aria-label={customer ? 'Account' : 'Get started'}
+              title={customer ? 'Account' : 'Get started'}
               onClick={() => setOpen(false)}
             >
               {customer ? (
@@ -71,7 +75,8 @@ export default function Layout() {
               ) : (
                 <UserRound size={18} />
               )}
-              <span className="account-link-label">{customer ? 'Account' : 'Sign in'}</span>
+              <span className="account-link-label">{customer ? 'Account' : 'Get started'}</span>
+              {!customer && <ArrowUpRight size={16} className="get-started-arrow" />}
             </Link>
             <Link
               to="/cart"
@@ -103,6 +108,7 @@ export default function Layout() {
           </div>
         </div>
         <nav className={`mobile-nav ${open ? 'open' : ''}`} aria-label="Mobile">
+          {!customer && <Link to="/account?mode=login" onClick={() => setOpen(false)}>Log in</Link>}
           {NAV_LINKS.map((l) => (
             <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
           ))}
@@ -128,9 +134,22 @@ function customerInitials(customer) {
 }
 
 function Footer() {
+  const navigate = useNavigate()
   return (
     <footer className="site-footer">
       <div className="container">
+        <div className="footer-cta">
+          <div><p className="section-kicker">Your next study session</p><h2>Find your next resource.</h2>
+            <p>Search the Coursebase catalogue by course, subject or university.</p></div>
+          <form onSubmit={(event) => {
+            event.preventDefault()
+            const q = new FormData(event.currentTarget).get('q')?.toString().trim()
+            navigate('/browse' + (q ? '?q=' + encodeURIComponent(q) : ''))
+          }}>
+            <input name="q" aria-label="Search the resource catalogue" placeholder="Search resources" />
+            <button className="btn btn-primary" type="submit"><Search size={17} /> Search</button>
+          </form>
+        </div>
         <div className="footer-grid">
           <div>
             <h4>Coursebase</h4>
@@ -139,10 +158,11 @@ function Footer() {
             </p>
           </div>
           <div>
-            <h4>Company</h4>
+            <h4>Explore</h4>
+            <Link to="/browse">All resources</Link>
+            <Link to="/categories">Subjects</Link>
+            <Link to="/universities">Universities</Link>
             <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
-            <Link to="/faq">FAQ</Link>
           </div>
           <div>
             <h4>Legal</h4>
@@ -154,6 +174,8 @@ function Footer() {
           </div>
           <div>
             <h4>Support</h4>
+            <Link to="/contact"><LifeBuoy size={14} /> Contact</Link>
+            <Link to="/faq">FAQ</Link>
             <Link to="/recover">Recover a purchase</Link>
             <Link to="/library">Study library</Link>
             <Link to="/contact">Get help</Link>
