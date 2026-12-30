@@ -65,8 +65,10 @@ export default function StudyStory() {
         </div>
         <button className="story-replay" type="button" onClick={replay} aria-label="Replay study story" title="Replay study story"><RotateCcw size={17} /></button>
       </div>
-      <p className="story-description">
-        {stage === 'problem' ? 'Notes in folders, papers in chats, and no idea where to look.' : 'Find papers, notes and guides together in the Coursebase catalogue.'}
+      <p className="story-description" aria-live="polite">
+        <span className="story-description-text" key={stage}>
+          {stage === 'problem' ? 'Notes in folders, papers in chats, and no idea where to look.' : 'Find papers, notes and guides together in the Coursebase catalogue.'}
+        </span>
       </p>
     </div>
   )
