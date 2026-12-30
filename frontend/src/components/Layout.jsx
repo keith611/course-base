@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Bookmark, LifeBuoy, Mail, Menu, Moon, Search, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
+import { Bookmark, LifeBuoy, Mail, Menu, Moon, Search, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { USE_MOCK } from '../config/api.js'
@@ -62,22 +62,14 @@ export default function Layout() {
             <Link to="/browse" className="header-search" aria-label="Search resources" title="Search resources"><Search size={19} /></Link>
             <Link to="/library" className="library-link" aria-label="Study library" title="Study library"
               onClick={() => setOpen(false)}><Bookmark size={19} /><span>Library</span></Link>
-            {!customer && <Link className="header-login" to="/account?mode=login" onClick={() => setOpen(false)}><UserRound size={17} /> Log in</Link>}
-            <Link
-              to="/account"
-              className="account-link"
-              aria-label={customer ? 'Account' : 'Get started'}
-              title={customer ? 'Account' : 'Get started'}
-              onClick={() => setOpen(false)}
-            >
-              {customer ? (
+            {customer ? (
+              <Link className="account-link" to="/account" aria-label="Account" title="Account" onClick={() => setOpen(false)}>
                 <span className="account-avatar" aria-hidden="true">{customerInitials(customer)}</span>
-              ) : (
-                <UserRound size={18} />
-              )}
-              <span className="account-link-label">{customer ? 'Account' : 'Get started'}</span>
-              {!customer && <ArrowUpRight size={16} className="get-started-arrow" />}
-            </Link>
+                <span className="account-link-label">Account</span>
+              </Link>
+            ) : (
+              <Link className="header-login" to="/account?mode=login" onClick={() => setOpen(false)}><UserRound size={17} /> Log in</Link>
+            )}
             <Link
               to="/cart"
               className="cart-link"
