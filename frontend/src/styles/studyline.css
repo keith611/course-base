@@ -255,3 +255,96 @@
   .pathway-grid { grid-template-columns: 1fr; }
   .pathway-card { min-height: 220px; }
 }
+
+/* The study desk becomes a searchable library in the hero demonstration. */
+.campus-hero .hero-copy h1 { font-size: clamp(3rem, 5.5vw, 5.2rem); }
+.campus-hero .hero-copy h1 em { display: inline-block; }
+.hero-benefits { align-items: center; margin-top: 22px; }
+.hero-benefits .btn { color: #fff; border-radius: 25px; padding: 11px 19px; }
+.hero-benefits svg { color: inherit; }
+.hero-benefits .story-how-link { color: #4530d4; font-weight: 650; }
+.story-how-link:hover { text-decoration: underline; }
+.study-story { width: min(100%, 490px); justify-self: center; min-width: 0; }
+.story-window { padding: 9px; border: 1px solid #dcd5f4; border-radius: 24px; background: #fff; box-shadow: 0 20px 46px #33266f26; }
+.story-window-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 42px; padding: 0 10px; color: #302650; }
+.story-window-bar strong { font-size: 14px; letter-spacing: -.025em; }
+.story-window-dots { display: flex; gap: 4px; }
+.story-window-dots i { width: 8px; height: 8px; border-radius: 50%; background: #cfc7eb; }
+.story-window-dots i:first-child { background: #f49caa; }
+.story-window-dots i:nth-child(2) { background: #f5c866; }
+.story-window-dots i:nth-child(3) { background: #67c6ab; }
+.story-window-mark { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; background: #eeeaff; color: #563ef0; }
+.story-canvas {
+  position: relative; overflow: hidden; aspect-ratio: 1.16; border-radius: 16px; background-color: #e8e2fc;
+  background-image: radial-gradient(#9e8fe84d 1px, transparent 1px); background-size: 17px 17px;
+  transition: background-color 700ms ease;
+}
+.study-story[data-stage="solution"] .story-canvas { background-color: #f1eeff; }
+.story-canvas-label { position: absolute; top: 5%; left: 7%; font-size: clamp(10px, 1vw, 13px); font-weight: 700; color: #51466f; }
+.story-paper {
+  position: absolute; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+  gap: 7px; width: 53%; height: 49%; padding: clamp(10px, 1.5vw, 19px);
+  border: 1px solid #dfd8f1; border-radius: 13px; background: #fff; color: #282047;
+  box-shadow: 0 8px 20px #38276c24;
+  transition: left 850ms cubic-bezier(.2,.75,.25,1), top 850ms cubic-bezier(.2,.75,.25,1),
+    width 850ms cubic-bezier(.2,.75,.25,1), height 850ms cubic-bezier(.2,.75,.25,1), transform 850ms cubic-bezier(.2,.75,.25,1),
+    background-color 700ms ease, padding 700ms ease;
+}
+.story-paper-0 { left: 8%; top: 18%; transform: rotate(-12deg); background: #fff9ee; z-index: 1; }
+.story-paper-1 { left: 39%; top: 24%; transform: rotate(12deg); background: #f2faff; z-index: 2; }
+.story-paper-2 { left: 21%; top: 46%; transform: rotate(-5deg); background: #fff; z-index: 3; }
+.story-paper-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 9px; color: #6548c6; background: #eae4ff; }
+.story-paper-0 .story-paper-icon { color: #a46b18; background: #fff0cc; }
+.story-paper-1 .story-paper-icon { color: #287da1; background: #dff3fc; }
+.story-paper-copy { display: grid; line-height: 1.25; }
+.story-paper-copy strong { font-size: clamp(12px, 1.3vw, 17px); }
+.story-paper-copy small { color: #625d7a; font-size: 11px; }
+.story-paper-lines { display: grid; width: 80%; gap: 5px; margin-top: 2px; }
+.story-paper-lines i { display: block; height: 4px; border-radius: 4px; background: #d8d2ea; }
+.story-paper-lines i:nth-child(2) { width: 85%; }
+.story-paper-lines i:nth-child(3) { width: 60%; }
+.story-message, .story-success {
+  position: absolute; display: inline-flex; align-items: center; gap: 7px; z-index: 4; padding: 9px 12px;
+  border-radius: 12px; font-size: clamp(10px, 1vw, 13px); font-weight: 650; box-shadow: 0 6px 17px #33266f24;
+  transition: opacity 450ms ease, transform 650ms ease; pointer-events: none;
+}
+.story-message { right: 3%; bottom: 5%; background: #fff; color: #423367; transform: rotate(3deg); }
+.story-message svg { color: #563ef0; }
+.story-success { right: 5%; top: 3%; background: #e0f6ec; color: #237a61; opacity: 0; transform: translateY(-8px); }
+.study-story[data-stage="solution"] .story-paper {
+  left: 7%; width: 86%; height: 22%; transform: rotate(0); background: #fff; padding: 8px 12px;
+  flex-direction: row; align-items: center; gap: 10px;
+}
+.study-story[data-stage="solution"] .story-paper-0 { top: 19%; }
+.study-story[data-stage="solution"] .story-paper-1 { top: 45%; }
+.study-story[data-stage="solution"] .story-paper-2 { top: 71%; }
+.study-story[data-stage="solution"] .story-paper-lines { display: none; }
+.study-story[data-stage="solution"] .story-message { opacity: 0; transform: translateY(12px); }
+.study-story[data-stage="solution"] .story-success { opacity: 1; transform: none; }
+.story-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 15px; }
+.story-stage-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.story-stage-buttons button, .story-replay {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #d7cfef;
+  background: #fff; color: #51496f; border-radius: 22px; padding: 7px 11px; font-size: 12px; font-weight: 650;
+}
+.story-stage-buttons button span { font-size: 10px; opacity: .8; }
+.story-stage-buttons button[aria-pressed="true"] { background: #563ef0; color: #fff; border-color: #563ef0; }
+.story-replay { width: 34px; height: 34px; padding: 0; flex: 0 0 34px; }
+.story-description { font-size: 13px; color: #625d7a; margin: 9px 0 0; }
+.home-page .story-journey { background: var(--white); }
+.journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.journey-card { border: 1px solid var(--paper-line); border-radius: 18px; padding: 22px; background: var(--white); }
+.journey-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 12px; color: var(--signal-blue); background: var(--paper); }
+.journey-card h3 { font-size: 1.2rem; letter-spacing: -.035em; margin-bottom: 8px; }
+.journey-card p { display: flex; align-items: flex-start; gap: 7px; font-size: .9rem; margin: 0; }
+.journey-card p svg { flex-shrink: 0; margin-top: 3px; color: var(--signal-blue); }
+.site-shell[data-theme="dark"] .story-description { color: var(--text-muted); }
+.site-shell[data-theme="dark"] .hero-benefits .story-how-link { color: #c6bcff; }
+@media (max-width: 760px) {
+  .campus-hero .hero-copy h1 { font-size: clamp(2.7rem, 10vw, 4.5rem); }
+  .story-paper { padding: 12px; }
+  .journey-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-paper, .story-canvas, .story-message, .story-success { transition: none; }
+}

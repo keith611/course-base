@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Download, FileText, GraduationCap, Search, Sparkles, Star } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Download, Files, FileText, FolderOpen, GraduationCap, MessageCircle, Search, Sparkles, Star } from 'lucide-react'
 import { SearchBar, DocumentCard, DocumentCardSkeleton, CategoryPill } from '../components/Catalog.jsx'
-import CampusGallery from '../components/CampusGallery.jsx'
+import StudyStory from '../components/StudyStory.jsx'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories, getDocumentReviews } from '../services/api.js'
 import useScrollReveal from '../hooks/useScrollReveal.js'
@@ -77,9 +77,9 @@ export default function Home() {
       <section className="campus-hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="hero-eyebrow"><span className="eyebrow-dot" /> The student resource library</p>
-            <h1>Find the resources<br />that <em>move your</em><br /><em>studies</em> forward.</h1>
-            <p className="hero-sub">Explore past papers, lecture notes and study guides for your courses, all in one campus resource library.</p>
+            <p className="hero-eyebrow"><span className="eyebrow-dot" /> Built for campus life</p>
+            <h1>Less searching.<br /><em>More studying.</em></h1>
+            <p className="hero-sub">Notes scattered across chats and folders? Find past papers, lecture notes and study guides together on Coursebase.</p>
             <SearchBar placeholder="What do you want to study today?" categories={categories} onSubmit={search} />
             <div className="hero-quick-searches" aria-label="Popular searches">
               <span>Popular:</span>
@@ -87,9 +87,29 @@ export default function Home() {
                 <Link key={type} to={'/browse?documentType=' + encodeURIComponent(type)}>{title}</Link>
               ))}
             </div>
-            <div className="hero-benefits"><span><Check size={15} /> Browse freely</span><span><Download size={15} /> Digital downloads</span></div>
+            <div className="hero-benefits">
+              <Link className="btn btn-primary" to="/browse">Explore resources <ArrowRight size={16} /></Link>
+              <Link className="story-how-link" to="/#how-it-works">See how it works <ArrowUpRight size={15} /></Link>
+            </div>
           </div>
-          <CampusGallery />
+          <StudyStory />
+        </div>
+      </section>
+
+      <section className="section story-journey" aria-labelledby="journey-heading">
+        <div className="container">
+          <div className="section-head centered"><div><p className="section-kicker">The campus study scramble</p>
+            <h2 id="journey-heading">Sound familiar?</h2><p>Here’s how Coursebase helps bring your study materials together.</p></div></div>
+          <div className="journey-grid">
+            {[
+              [MessageCircle, 'Lost in group chats', 'Search the catalogue for your course or subject.'],
+              [Files, 'Too many scattered files', 'Browse papers, notes and guides in one library.'],
+              [FolderOpen, 'Unsure what to buy', 'Check available previews and prices before checkout.'],
+            ].map(([Icon, problem, solution]) => <article className="journey-card" key={problem}>
+              <span className="journey-icon"><Icon size={21} /></span><h3>{problem}</h3>
+              <p><ArrowRight size={16} aria-hidden="true" /> {solution}</p>
+            </article>)}
+          </div>
         </div>
       </section>
 
