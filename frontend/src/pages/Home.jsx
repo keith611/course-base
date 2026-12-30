@@ -42,8 +42,8 @@ export default function Home() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <p className="hero-eyebrow"><span className="eyebrow-dot" /> The student resource library</p>
-            <h1>Your campus<br /><em>study library.</em></h1>
-            <p className="hero-sub">Find past papers, lecture notes and study guides for your next class or exam.</p>
+            <h1>Find the resources<br />that <em>move your</em><br /><em>studies</em> forward.</h1>
+            <p className="hero-sub">Explore past papers, lecture notes and study guides for your courses, all in one campus resource library.</p>
             <SearchBar placeholder="Search courses, subjects or universities" onSubmit={(q) => navigate('/browse?q=' + encodeURIComponent(q))} />
             <div className="hero-quick-searches" aria-label="Popular searches">
               <span>Explore</span>

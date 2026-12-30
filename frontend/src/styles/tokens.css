@@ -1,15 +1,15 @@
 :root {
   /* Color */
-  --ink-navy: #18283B;
+  --ink-navy: #211B49;
   --ink-navy-soft: #253651;
   --white: #FFFFFF;
-  --paper: #F8F4EB;
-  --paper-line: #E6DFD2;
-  --signal-blue: #BD431F;
-  --signal-blue-dark: #9F3417;
+  --paper: #F4F2FF;
+  --paper-line: #E2DEF2;
+  --signal-blue: #563EF0;
+  --signal-blue-dark: #4530D4;
   --violet: #6548C6;
-  --text-primary: #202B3D;
-  --text-muted: #596579;
+  --text-primary: #252044;
+  --text-muted: #605D76;
   --text-inverse: #E8EDFA;
   --success: #27805A;
   --error: #BF4B45;

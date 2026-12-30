@@ -36,6 +36,12 @@ export default function Layout() {
   return (
     <div className="site-shell" data-theme={theme}>
       <header className="site-header">
+        <div className="campus-topbar">
+          <div className="container">
+            <span><span className="topbar-dot" /> Student resource marketplace</span>
+            <Link to="/browse">Explore the resource library <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
         <div className="container">
           <Link to="/" className="brand" aria-label="Coursebase home" onClick={() => setOpen(false)}>
             <svg className="brand-mark" viewBox="0 0 36 36" aria-hidden="true">

@@ -7,6 +7,7 @@ import './styles/tokens.css'
 import './styles/global.css'
 import './styles/campus.css'
 import './styles/motion.css'
+import './styles/studyline.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

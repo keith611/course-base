@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import library from '../assets/hero-optimized.jpg'
 import group from '../assets/study-group.jpg'
 import together from '../assets/study-together.jpg'
 import notes from '../assets/study-notes.jpg'
 
 const moments = [
+  { image: library, alt: 'Student studying with a laptop and books in a library', title: 'Library study session', position: 'center' },
   { image: group, alt: 'Students discussing their work in a library', title: 'Study together', position: 'center 70%' },
   { image: together, alt: 'Students working on a laptop and reading a book', title: 'Find your focus', position: 'center' },
   { image: notes, alt: 'A student writing notes beside an open book', title: 'Make revision time count', position: 'center 42%' },
@@ -52,6 +54,10 @@ export default function CampusGallery() {
         <div className="gallery-progress" aria-hidden="true">
           <span key={index + '-' + running} className={running ? 'running' : ''} />
         </div>
+      </div>
+      <div className="gallery-badge" aria-hidden="true">
+        <span><BookOpen size={19} /></span>
+        <div><strong>Study collection</strong><small>Notes, papers and guides</small></div>
       </div>
       <div className="gallery-controls" aria-label="Campus photo gallery">
         <div className="gallery-dots">
