@@ -163,7 +163,7 @@ export default function Home() {
               <p>Find materials for your course, preview what’s available and keep your purchases together.</p>
               <div className="why-features">
                 {[[FileText, 'Document previews', 'Check available pages before purchasing.'],
-                  [GraduationCap, 'Course-focused resources', 'Browse by subject, course and university.'],
+                  [GraduationCap, 'Course-focused resources', 'Browse by subject and course.'],
                   [Download, 'Digital access', 'Return to your purchased documents.'],
                   [Sparkles, 'Your study library', 'Save resources to revisit later.']].map(([Icon, title, body]) => (
                   <div className="why-feature" key={title}><span><Icon size={19} /></span><div><strong>{title}</strong><p>{body}</p></div></div>
@@ -224,7 +224,7 @@ export default function Home() {
       <section className="section home-pathways">
         <div className="container pathway-grid">
           {[
-            { title: 'Explore by university', body: 'Find resources from your institution.', image: group, link: '/universities', action: 'Browse universities' },
+            { title: 'Explore your subjects', body: 'Find resources for the classes you are taking.', image: group, link: '/categories', action: 'Browse subjects' },
             { title: 'Your study library', body: 'Keep saved resources and recent activity close.', image: library, link: '/library', action: 'Open your library' },
           ].map((path) => <article className="pathway-card" key={path.title}>
             <img src={path.image} alt="" loading="lazy" />

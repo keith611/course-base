@@ -2,16 +2,18 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingBag, Trash2 } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
+import PageHeading from '../components/PageHeading.jsx'
+import { formatPrice } from '../services/formatPrice.js'
 
 export default function Cart() {
     const { items, removeItem } = useCart()
     const total = items.reduce((sum, item) => sum + Number(item.price), 0)
 
     return (
-        <div className="container section">
+        <div className="container section cart-page">
             <div className="section-head">
                 <div>
-                    <h2>Your cart</h2>
+                    <PageHeading label="Your cart" title="Your study cart">Review your documents before continuing to checkout.</PageHeading>
                     <p>{items.length} {items.length === 1 ? 'document' : 'documents'}</p>
                 </div>
                 {items.length > 0 && <Link to="/browse" className="btn btn-ghost">Continue browsing</Link>}
@@ -37,7 +39,7 @@ export default function Cart() {
                                     </div>
                                 </div>
                                 <div className="cart-item-actions">
-                                    <span className="doc-price">${Number(item.price).toFixed(2)}</span>
+                                    <span className="doc-price">{formatPrice(item.price, item.currency)}</span>
                                     <Link className="btn btn-primary btn-sm" to={`/checkout/${encodeURIComponent(item.id)}`}>
                                         Checkout
                                     </Link>
@@ -58,9 +60,9 @@ export default function Cart() {
                         <h3 style={{ marginTop: 0 }}>Cart total</h3>
                         <div className="summary-row">
                             <span>{items.length} {items.length === 1 ? 'document' : 'documents'}</span>
-                            <span>${total.toFixed(2)}</span>
+                            <span>{formatPrice(total, items[0]?.currency)}</span>
                         </div>
-                        <div className="summary-total"><span>Total</span><span>${total.toFixed(2)}</span></div>
+                        <div className="summary-total"><span>Total</span><span>{formatPrice(total, items[0]?.currency)}</span></div>
                         <p style={{ fontSize: 'var(--step--1)', marginTop: 12, marginBottom: 0 }}>
                             Documents are checked out individually.
                         </p>

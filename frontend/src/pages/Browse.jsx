@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SearchBar, DocumentCard, DocumentCardSkeleton } from '../components/Catalog.jsx'
 import FilterSidebar from '../components/FilterSidebar.jsx'
+import PageHeading from '../components/PageHeading.jsx'
 import { searchDocuments, getCategories, getDocumentTypes } from '../services/api.js'
 
 export default function Browse() {
@@ -48,9 +49,7 @@ export default function Browse() {
     <div className="section browse-page">
       <div className="container">
         <div className="browse-intro">
-          <p className="section-kicker">The resource library</p>
-          <h1>Browse resources</h1>
-          <p>Search the collection or narrow it down by subject and document type.</p>
+          <PageHeading label="Browse" title="Browse resources">Search the collection or narrow it down by subject and document type.</PageHeading>
           <SearchBar defaultValue={filters.q || ''} onSubmit={(q) => updateFilters({ ...filters, q })} />
         </div>
         {categoryLoadError && <p className="form-error" role="alert">Categories couldn’t be loaded, so category filters may be unavailable.</p>}

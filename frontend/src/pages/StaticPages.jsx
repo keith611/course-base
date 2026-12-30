@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
 import { useToast } from '../components/Toast.jsx'
+import PageHeading from '../components/PageHeading.jsx'
 
 function StaticPage({ title, children }) {
   return (
     <div className="container section" style={{ maxWidth: 720 }}>
-      <h2>{title}</h2>
+      <PageHeading label={title} title={title} />
       {children}
     </div>
   )

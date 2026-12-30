@@ -395,6 +395,20 @@
 }
 .account-form-panel .account-input input::placeholder { color: var(--text-muted); opacity: .75; }
 .account-form-panel .account-input input:focus { box-shadow: 0 0 0 3px #765ff32b; }
+.account-password-input input { padding-right: 43px !important; }
+.account-input .password-visibility {
+  position: absolute; right: 9px; top: 50%; display: grid; place-items: center; width: 32px; height: 32px;
+  transform: translateY(-50%); border: 0; border-radius: 9px; background: transparent; color: var(--text-muted);
+}
+.account-input .password-visibility:hover { color: var(--signal-blue); background: var(--paper); }
+.account-password-shake { animation: wrong-password-shake 420ms ease-in-out; }
+@keyframes wrong-password-shake {
+  0%, 100% { transform: translateX(0); }
+  18%, 54% { transform: translateX(-7px); }
+  36%, 72% { transform: translateX(7px); }
+}
+.account-error { border-radius: 10px; padding: 10px 12px; background: #fff0f0; color: #a1323c; }
+.site-shell[data-theme="dark"] .account-error { background: #422532; color: #ffbdc3; }
 .account-form-panel .btn-block { min-height: 46px; border-radius: 24px; gap: 9px; }
 .account-browse-link { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--paper-line); text-align: center; }
 .account-browse-link a { display: inline-flex; align-items: center; gap: 6px; color: var(--signal-blue); font-size: .875rem; font-weight: 650; }
@@ -417,4 +431,52 @@
   .account-experience { padding: 18px 0; }
   .account-layout { border-radius: 18px; }
   .account-layout .account-form-panel { padding: 22px; }
+}
+
+.store-page-heading { margin-bottom: 22px; }
+.store-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 22px; color: var(--text-muted); font-size: 12px; }
+.store-breadcrumb a { display: inline-flex; align-items: center; gap: 5px; color: var(--signal-blue); font-weight: 650; }
+.store-breadcrumb a:hover { text-decoration: underline; }
+.store-page-heading .section-kicker { margin-bottom: 5px; }
+.store-page-heading h1 { margin: 0 0 7px; color: var(--ink-navy); font-size: clamp(2rem, 4vw, 3.15rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.12; }
+.store-heading-description { margin: 0; max-width: 62ch; color: var(--text-muted); }
+.browse-intro .store-page-heading { margin-bottom: 12px; }
+.browse-intro .store-breadcrumb { margin-bottom: 16px; }
+.directory-page { min-height: 60vh; }
+.directory-category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.directory-category-grid .category-pill { min-height: 86px; border-radius: 16px; }
+.directory-empty { padding: 26px; border: 1px solid var(--paper-line); border-radius: 16px; background: var(--paper); }
+.directory-empty p { margin: 0; }
+.faq-page-wrap { min-height: 55vh; }
+.faq-page { max-width: 1000px; margin: 0 auto; }
+.faq-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 24px; }
+.faq-help-card { padding: 22px; border: 1px solid var(--paper-line); border-radius: 17px; background: var(--paper); }
+.faq-help-card h2 { margin-bottom: 6px; font-size: 1.25rem; }
+.faq-help-card p { font-size: .9rem; }
+.faq-help-card .btn { border-radius: 22px; }
+.cart-page > .section-head { align-items: flex-start; }
+.cart-page .store-page-heading { margin: 0; }
+.cart-page .section-head > div > p { margin-top: 10px; }
+.site-shell .browse-intro { padding: clamp(20px, 3vw, 34px); border-radius: 22px; }
+.site-shell .browse-page { padding-top: 42px; }
+.browse-page .browse-layout { align-items: start; }
+.browse-page .filter-panel { border-radius: 18px; }
+.browse-page .filter-group label { display: block; margin-bottom: 7px; font-size: .85rem; font-weight: 650; color: var(--text-primary); }
+.browse-page .filter-group select { width: 100%; min-height: 41px; border: 1px solid var(--paper-line); border-radius: 10px; padding: 8px 10px; color: var(--text-primary); background: var(--white); }
+.browse-page .filter-panel .btn { border-radius: 22px; }
+.browse-page .results-count { padding: 10px 0; }
+.browse-page .pagination { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 28px; }
+.directory-page .uni-card, .directory-page .category-pill { border-radius: 17px; }
+.study-library-page .library-tabs { margin-top: 25px; }
+.checkout-page .checkout-layout { gap: 24px; }
+.checkout-page .summary-card, .checkout-page .checkout-layout > :first-child { border-radius: 18px; }
+.site-shell[data-theme="dark"] .faq-help-card, .site-shell[data-theme="dark"] .directory-empty { background: #19233a; }
+@media (max-width: 760px) {
+  .faq-detail-layout { grid-template-columns: 1fr; }
+  .faq-help-card { order: -1; }
+  .directory-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .directory-category-grid { grid-template-columns: 1fr; }
+  .cart-page .section-head { align-items: flex-start; }
 }

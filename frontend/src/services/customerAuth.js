@@ -35,7 +35,11 @@ async function request(path, options = {}) {
     },
   })
   const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.message || `Request failed (${response.status})`)
+  if (!response.ok) {
+    const error = new Error(body.message || `Request failed (${response.status})`)
+    error.status = response.status
+    throw error
+  }
   return body
 }
 
@@ -60,7 +64,11 @@ async function mockAuth(payload, registering) {
   const existing = users.find((user) => user.email === email)
 
   if (registering && existing) throw new Error('An account with this email already exists.')
-  if (!registering && !existing) throw new Error('Invalid email or password.')
+  if (!registering && !existing) {
+    const error = new Error('Invalid email or password.')
+    error.status = 401
+    throw error
+  }
 
   let customer
   if (registering) {
@@ -76,7 +84,11 @@ async function mockAuth(payload, registering) {
     customer = { id: user.id, email: user.email, fullName: user.fullName }
   } else {
     const passwordHash = await hashMockPassword(payload.password, existing.salt)
-    if (passwordHash !== existing.passwordHash) throw new Error('Invalid email or password.')
+    if (passwordHash !== existing.passwordHash) {
+      const error = new Error('Invalid email or password.')
+      error.status = 401
+      throw error
+    }
     customer = { id: existing.id, email: existing.email, fullName: existing.fullName }
   }
 

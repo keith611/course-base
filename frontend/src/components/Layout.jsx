@@ -140,13 +140,13 @@ function Footer() {
       <div className="container">
         <div className="footer-cta">
           <div><p className="section-kicker">Your next study session</p><h2>Find your next resource.</h2>
-            <p>Search the Coursebase catalogue by course, subject or university.</p></div>
+            <p>Search the Coursebase catalogue by course, subject or document type.</p></div>
           <form onSubmit={(event) => {
             event.preventDefault()
             const q = new FormData(event.currentTarget).get('q')?.toString().trim()
             navigate('/browse' + (q ? '?q=' + encodeURIComponent(q) : ''))
           }}>
-            <input name="q" aria-label="Search the resource catalogue" placeholder="Search resources" />
+            <input name="q" aria-label="Search the resource catalogue" placeholder="Search by course or subject" />
             <button className="btn btn-primary" type="submit"><Search size={17} /> Search</button>
           </form>
         </div>
@@ -161,7 +161,6 @@ function Footer() {
             <h4>Explore</h4>
             <Link to="/browse">All resources</Link>
             <Link to="/categories">Subjects</Link>
-            <Link to="/universities">Universities</Link>
             <Link to="/about">About</Link>
           </div>
           <div>

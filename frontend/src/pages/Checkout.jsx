@@ -7,6 +7,7 @@ import { ExternalLink } from 'lucide-react'
 import { useToast } from '../components/Toast.jsx'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { formatPrice } from '../services/formatPrice.js'
+import PageHeading from '../components/PageHeading.jsx'
 
 export default function Checkout() {
   const { id } = useParams()
@@ -64,8 +65,7 @@ export default function Checkout() {
   return (
     <div className="container section checkout-page">
       <Link className="page-back" to={'/documents/' + id}>← Back to resource</Link>
-      <p className="section-kicker">Checkout</p>
-      <h1>Review your order</h1>
+      <PageHeading label="Checkout" title="Review your order">Complete checkout for this Coursebase document.</PageHeading>
       <form className="checkout-layout" onSubmit={handleSubmit}>
         <div>
           <div className="form-field">

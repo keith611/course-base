@@ -5,6 +5,7 @@ import { DocumentCard } from '../components/Catalog.jsx'
 import { useStudyLibrary } from '../contexts/StudyLibraryContext.jsx'
 import { getDocument } from '../services/api.js'
 import SaveResourceButton from '../components/SaveResourceButton.jsx'
+import PageHeading from '../components/PageHeading.jsx'
 
 export default function StudyLibrary() {
   const { saved, recent, clearRecent } = useStudyLibrary()
@@ -23,9 +24,7 @@ export default function StudyLibrary() {
   }, [items, retry])
   return (
     <div className="container section study-library-page">
-      <p className="section-kicker">Your workspace</p>
-      <h1>Study library</h1>
-      <p>Keep useful resources close and return to documents you’ve recently opened on this device.</p>
+      <PageHeading label="Study library" title="Your study library">Keep useful resources close and return to documents you’ve recently opened on this device.</PageHeading>
       <div className="library-tabs" aria-label="Library sections">
         <button type="button" aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}>
           <Bookmark size={17} /> Saved <span>{saved.length}</span>

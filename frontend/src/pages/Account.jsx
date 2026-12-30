@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BookOpen, Download, FileText, LogOut, Mail, LockKeyhole, UserRound } from 'lucide-react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight, BookOpen, Download, Eye, EyeOff, FileText, LogOut, Mail, LockKeyhole, UserRound } from 'lucide-react'
 import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import studyPhoto from '../assets/hero-optimized.jpg'
 
 export default function Account() {
     const { customer, loading, login, register, logout } = useCustomerAuth()
     const navigate = useNavigate()
+    const location = useLocation()
     const [params] = useSearchParams()
     const [mode, setMode] = useState(params.get('mode') === 'login' ? 'login' : 'register')
     useEffect(() => {
@@ -18,6 +19,8 @@ export default function Account() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const [submitting, setSubmitting] = useState(false)
+    const [showPassword, setShowPassword] = useState(false)
+    const [shake, setShake] = useState(false)
 
     const handleSubmit = async (event) => {
         event.preventDefault()
@@ -29,9 +32,15 @@ export default function Account() {
             } else {
                 await login({ email, password })
             }
-            navigate('/', { replace: true })
+            const destination = location.state?.from
+            navigate(destination ? destination.pathname + destination.search + destination.hash : '/', { replace: true })
         } catch (authError) {
-            setError(authError.message || 'Could not sign in. Try again.')
+            const incorrectCredentials = mode === 'login' && (authError.status === 401 || /invalid email or password/i.test(authError.message))
+            setError(incorrectCredentials ? 'Wrong email or password. Please try again.' : authError.message || 'Could not sign in. Try again.')
+            if (incorrectCredentials) {
+                setShake(true)
+                window.setTimeout(() => setShake(false), 600)
+            }
         } finally {
             setSubmitting(false)
         }
@@ -128,20 +137,25 @@ export default function Account() {
                     </div>
                     <div className="form-field">
                         <label htmlFor="customer-password">Password</label>
-                        <div className="account-input"><LockKeyhole size={18} aria-hidden="true" /><input
+                        <div className={`account-input account-password-input ${shake ? 'account-password-shake' : ''}`}><LockKeyhole size={18} aria-hidden="true" /><input
                             id="customer-password"
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             placeholder="Enter your password"
                             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                             minLength={8}
                             maxLength={72}
+                            aria-invalid={Boolean(error && mode === 'login')}
+                            aria-describedby={error && mode === 'login' ? 'account-form-error' : undefined}
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             required
-                        /></div>
+                        /><button className="password-visibility" type="button" onClick={() => setShowPassword((visible) => !visible)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button></div>
                         {mode === 'register' && <div className="form-hint">Use at least 8 characters.</div>}
                     </div>
-                    {error && <div className="form-error account-error" role="alert">{error}</div>}
+                    {error && <div id="account-form-error" className="form-error account-error" role="alert">{error}</div>}
                     <button className="btn btn-primary btn-block" disabled={submitting}>
                         {submitting ? 'Please wait…' : mode === 'register' ? 'Create account' : 'Sign in'} <ArrowRight size={17} />
                     </button>
