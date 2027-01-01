@@ -151,6 +151,7 @@ def create_polar_checkout(
                 order_id=order.uuid,
                 document_id=order.document.uuid,
                 customer_id=customer.uuid,
+                customer_email=customer.email,
                 amount=order.amount,
                 currency=order.currency,
                 success_url=f"{frontend}/checkout/return/{order.uuid}",
@@ -190,7 +191,7 @@ def reconcile_order_status(db: Session, order: Order) -> str:
     if not payment:
         return order.status
 
-    # Polar verification is not built yet. Returning here also stops
+    # Only the signed Polar webhook settles these. Returning here also stops
     # get_provider() from handing a Polar payment to the dev-mode mock.
     if payment.provider == "polar":
         return order.status
