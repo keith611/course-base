@@ -1,3 +1,4 @@
+import json
 import logging
 import uuid
 
@@ -79,6 +80,28 @@ def create_payment(
     )
 
 
+def _describe_polar_error(exc: Exception, token: str) -> str:
+    """Summarise an SDK failure for the logs without echoing request data."""
+    summary = type(exc).__name__
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        return summary
+    summary += f" status={status}"
+    try:
+        body = json.loads(exc.error)
+    except (AttributeError, TypeError, ValueError):
+        return summary
+    if not isinstance(body, dict):
+        return summary
+    # Free text only for auth refusals: other errors can repeat what we sent.
+    keys = ("error", "error_description", "detail") if status in (401, 403) else ("error",)
+    for key in keys:
+        value = body.get(key)
+        if isinstance(value, str):
+            summary += f" {key}={value.replace(token, '[redacted]')[:200]!r}"
+    return summary
+
+
 @router.post("/payments/polar/checkout", response_model=PolarCheckoutResponse)
 def create_polar_checkout(
     payload: PolarCheckoutRequest,
@@ -134,8 +157,8 @@ def create_polar_checkout(
                 return_url=f"{frontend}/checkout/{order.document.uuid}",
             )
     except Exception as exc:
-        # Log the type only: SDK error messages can echo request data.
-        logger.error("Polar checkout creation failed: %s", type(exc).__name__)
+        logger.error("Polar checkout creation failed: %s",
+                     _describe_polar_error(exc, token))
         payment.status = PaymentStatus.failed.value
         db.commit()
         raise HTTPException(502, "Could not start checkout") from exc

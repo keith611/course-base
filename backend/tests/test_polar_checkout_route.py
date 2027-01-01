@@ -1,9 +1,11 @@
+import json
 import unittest
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from polar import PolarClientError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -177,6 +179,23 @@ class PolarCheckoutRouteTests(unittest.TestCase):
         status, [payment], grants = self.state()
         self.assertEqual((status, payment.status, grants), ("pending", "failed", 0))
         self.assertIsNone(payment.polar_checkout_id)
+
+    def test_refusal_reason_is_logged_without_the_token(self):
+        self.polar.checkouts.create.side_effect = PolarClientError(403, json.dumps(
+            {"error": "insufficient_scope", "error_description": "test-token lacks a scope"}))
+        with self.assertLogs("coursebase.payments", "ERROR") as logs:
+            self.assertEqual(self.post().status_code, 502)
+        output = "".join(logs.output)
+        self.assertIn("status=403", output)
+        self.assertIn("insufficient_scope", output)
+        self.assertNotIn("test-token", output)
+
+    def test_other_errors_do_not_log_free_text(self):
+        self.polar.checkouts.create.side_effect = PolarClientError(400, json.dumps(
+            {"error": "BadRequest", "detail": "buyer@example.com"}))
+        with self.assertLogs("coursebase.payments", "ERROR") as logs:
+            self.post()
+        self.assertNotIn("buyer@example.com", "".join(logs.output))
 
 
 if __name__ == "__main__":
