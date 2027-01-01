@@ -63,8 +63,10 @@ export default function Home() {
   return (
     <div className="home-page" ref={home}>
       <section className="campus-hero">
+        <div className="hero-ink" aria-hidden="true" />
         <div className="container hero-grid">
           <div className="hero-copy">
+            <p className="hero-edition"><span /> THE COURSEBASE STUDY LIBRARY</p>
             <h1>Stop stressing. <em>Start acing.</em></h1>
             <p className="hero-sub">Find past papers, lecture notes and study guides for your next study session.</p>
             <SearchBar placeholder="What do you want to study today?" categories={categories} onSubmit={search} />
@@ -77,7 +79,7 @@ export default function Home() {
           </div>
           <Link className="hero-study-banner" to="/browse">
             <img src={groupStudy} alt="Students studying together in a library" />
-            <span><strong>Find your next resource in seconds.</strong><small>Explore the Coursebase library <ArrowRight size={15} /></small></span>
+            <span><small>01 / CAMPUS LIBRARY</small><strong>Explore the study library</strong><small>Browse resources <ArrowRight size={15} /></small></span>
           </Link>
         </div>
       </section>
