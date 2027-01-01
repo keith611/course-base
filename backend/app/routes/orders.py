@@ -121,6 +121,12 @@ def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
     existing = db.query(DocumentAccess).filter(
         DocumentAccess.order_id == order.id).first()
     if existing:
+        # Renew an expired link for a still-paid order. The download count is
+        # kept, so renewing never resets the download limit.
+        if existing.expires_at < datetime.utcnow():
+            existing.expires_at = datetime.utcnow() + timedelta(
+                hours=settings.access_token_expiry_hours)
+            db.commit()
         return existing
 
     access = DocumentAccess(
@@ -144,19 +150,20 @@ def recover_purchases(payload: RecoveryRequest, db: Session = Depends(get_db)):
     emails have bought something. Only mints and emails a token when
     matching orders actually exist.
     """
+    email = payload.email.lower()  # accounts are stored in lowercase
     has_orders = db.query(Order).filter(
-        Order.customer_email == payload.email, Order.status == OrderStatus.paid.value
+        Order.customer_email == email, Order.status == OrderStatus.paid.value
     ).first()
 
     if has_orders:
         token = generate_secure_token()
         db.add(RecoveryToken(
-            email=payload.email, token=token,
+            email=email, token=token,
             expires_at=datetime.utcnow() + timedelta(minutes=settings.recovery_token_expiry_minutes),
         ))
         db.commit()
         recovery_url = f"{settings.frontend_url}/recover/{token}"
-        send_recovery_link(payload.email, recovery_url)
+        send_recovery_link(email, recovery_url)
 
     return RecoveryResponse(message="If that email has purchases, a recovery link has been sent.")
 
@@ -183,19 +190,9 @@ def redeem_recovery_token(token: str, db: Session = Depends(get_db)):
         Order.customer_email == record.email, Order.status == OrderStatus.paid.value
     ).all()
 
-    tokens: list[AccessGrantResponse] = []
-    for order in orders:
-        access = db.query(DocumentAccess).filter(
-            DocumentAccess.order_id == order.id).first()
-        if not access:
-            access = DocumentAccess(
-                order_id=order.id, document_id=order.document_id, customer_email=order.customer_email,
-                access_token=generate_secure_token(),
-                expires_at=datetime.utcnow() + timedelta(hours=settings.access_token_expiry_hours),
-                download_limit=settings.access_token_download_limit,
-            )
-            db.add(access)
-        tokens.append(AccessGrantResponse(accessToken=access.access_token))
-
+    tokens = [
+        AccessGrantResponse(accessToken=ensure_order_access(db, order).access_token)
+        for order in orders
+    ]
     db.commit()
     return tokens

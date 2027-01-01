@@ -16,6 +16,7 @@ from app.routes import (
     customer_auth,
     orders,
     payments,
+    polar_webhook,
     public,
     reviews,
 )
@@ -79,6 +80,7 @@ app.include_router(public.router)
 app.include_router(reviews.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
+app.include_router(polar_webhook.router)
 app.include_router(access.router)
 app.include_router(admin_auth.router)
 app.include_router(customer_auth.router)

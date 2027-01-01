@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Clock, CheckCircle2, CircleAlert } from 'lucide-react'
-import { getOrder } from '../services/api.js'
+import { getOrder, confirmOrderAccess } from '../services/api.js'
 
 export default function HostedCheckoutReturn() {
   const { orderId } = useParams()
@@ -13,7 +13,14 @@ export default function HostedCheckoutReturn() {
     let active = true
     setOrder(null)
     setError(false)
-    getOrder(orderId).then((result) => { if (active) setOrder(result) })
+    getOrder(orderId).then(async (result) => {
+      // The backend only issues access once the order is paid.
+      if (result.status?.toLowerCase() === 'paid') {
+        const access = await confirmOrderAccess(orderId).catch(() => null)
+        result = { ...result, accessToken: access?.accessToken }
+      }
+      if (active) setOrder(result)
+    })
       .catch(() => { if (active) setError(true) })
     return () => { active = false }
   }, [orderId, attempt])

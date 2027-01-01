@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     polar_access_token: str = Field(default="", repr=False)
     polar_product_id: str = ""
+    polar_webhook_secret: str = Field(default="", repr=False)
     polar_server: Literal["sandbox", "production"] = "sandbox"
 
     storage_provider: str = "local"  # local | supabase | s3

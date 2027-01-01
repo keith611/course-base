@@ -38,11 +38,12 @@ def build_checkout_data(
     currency: str,
     success_url: str,
     return_url: str,
+    customer_email: str | None = None,
 ) -> dict:
     """Prepare a single-product, fixed-price checkout payload."""
     if not product_id or not product_id.strip():
         raise ValueError("Polar product ID is required")
-    return {
+    data = {
         "products": [product_id],
         "prices": {
             product_id: [{
@@ -55,4 +56,9 @@ def build_checkout_data(
         "external_customer_id": customer_id,
         "success_url": success_url,
         "return_url": return_url,
+        # The webhook requires the full order price.
+        "allow_discount_codes": False,
     }
+    if customer_email:
+        data["customer_email"] = customer_email
+    return data
