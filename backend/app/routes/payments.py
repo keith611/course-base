@@ -1,16 +1,26 @@
+import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_customer
+from app.config import get_settings
 from app.database import get_db
 from app.models import Customer, Order, OrderStatus, Payment, PaymentStatus
-from app.schemas.order import PaymentCreateRequest, PaymentCreateResponse
+from app.schemas.order import (
+    PaymentCreateRequest,
+    PaymentCreateResponse,
+    PolarCheckoutRequest,
+    PolarCheckoutResponse,
+)
 from app.services.email import send_payment_failed, send_purchase_receipt
 from app.services.payments import get_provider
+from app.services.polar_checkout import create_checkout_session, create_polar_client
+from app.services.polar_checkout_data import price_in_minor_units
 
 router = APIRouter(prefix="/api", tags=["payments"])
+logger = logging.getLogger("coursebase.payments")
 
 
 def _get_order_or_404(order_uuid: str, db: Session) -> Order:
@@ -69,6 +79,77 @@ def create_payment(
     )
 
 
+@router.post("/payments/polar/checkout", response_model=PolarCheckoutResponse)
+def create_polar_checkout(
+    payload: PolarCheckoutRequest,
+    db: Session = Depends(get_db),
+    customer: Customer = Depends(get_current_customer),
+):
+    """Start a Polar hosted checkout. This never marks the order paid or
+    grants access; that needs server-side verification of the payment.
+    """
+    order = _get_order_or_404(payload.orderId, db)
+    if order.customer_id != customer.id:
+        raise HTTPException(404, "Order not found")
+    if order.status not in (OrderStatus.pending.value, OrderStatus.processing.value,
+                            OrderStatus.failed.value):
+        raise HTTPException(409, "This order can no longer be paid")
+
+    settings = get_settings()
+    frontend = settings.frontend_base_url.strip().rstrip("/")
+    token = settings.polar_access_token.strip()
+    product_id = settings.polar_product_id.strip()
+    if not (token and product_id and frontend):
+        logger.error("Polar checkout is missing required configuration")
+        raise HTTPException(503, "Online checkout is not configured")
+
+    try:
+        price_in_minor_units(order.amount, order.currency)
+    except ValueError as exc:
+        raise HTTPException(
+            400, "This order's price or currency is not supported by online checkout") from exc
+
+    payment = Payment(
+        order_id=order.id,
+        provider="polar",
+        idempotency_key=f"{order.uuid}:{uuid.uuid4().hex[:12]}",
+        amount=order.amount,
+        currency=order.currency,
+        status=PaymentStatus.pending.value,
+    )
+    db.add(payment)
+    db.commit()
+
+    try:
+        with create_polar_client(token, settings.polar_server) as client:
+            session = create_checkout_session(
+                client,
+                product_id=product_id,
+                order_id=order.uuid,
+                document_id=order.document.uuid,
+                customer_id=customer.uuid,
+                amount=order.amount,
+                currency=order.currency,
+                success_url=f"{frontend}/checkout/return/{order.uuid}",
+                return_url=f"{frontend}/checkout/{order.document.uuid}",
+            )
+    except Exception as exc:
+        # Log the type only: SDK error messages can echo request data.
+        logger.error("Polar checkout creation failed: %s", type(exc).__name__)
+        payment.status = PaymentStatus.failed.value
+        db.commit()
+        raise HTTPException(502, "Could not start checkout") from exc
+
+    # provider_transaction_id stays empty: a checkout is not a payment.
+    payment.polar_checkout_id = session.id
+    payment.polar_checkout_url = session.url
+    payment.status = PaymentStatus.processing.value
+    order.status = OrderStatus.processing.value
+    db.commit()
+
+    return PolarCheckoutResponse(checkoutUrl=session.url)
+
+
 def reconcile_order_status(db: Session, order: Order) -> str:
     """Re-derives an order's true status by checking its latest payment with
     the provider. This is the only path that can mark an order 'paid' — the
@@ -84,6 +165,11 @@ def reconcile_order_status(db: Session, order: Order) -> str:
         .order_by(Payment.created_at.desc()).first()
     )
     if not payment:
+        return order.status
+
+    # Polar verification is not built yet. Returning here also stops
+    # get_provider() from handing a Polar payment to the dev-mode mock.
+    if payment.provider == "polar":
         return order.status
 
     provider = get_provider(payment.provider)
