@@ -137,6 +137,11 @@ export default function Layout() {
           {!loading && <Link to={customer ? '/account' : '/account?mode=login'} onClick={() => setOpen(false)}>{customer ? 'Account' : 'Log in'}</Link>}
           {NAV_LINKS.map((l) => <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>)}
           <Link to="/library" onClick={() => setOpen(false)}>Study library</Link>
+          <button className="drawer-theme-toggle" type="button"
+            onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            Switch to {theme === 'dark' ? 'light' : 'dark'} mode
+          </button>
         </nav>
       </div>}
 
@@ -178,7 +183,7 @@ function Footer() {
         <div className="footer-grid">
           <div>
             <h4>Coursebase</h4>
-            <p style={{ color: 'var(--text-inverse)', maxWidth: '32ch' }}>
+            <p style={{ color: 'var(--text-muted)', maxWidth: '32ch' }}>
               Study papers, lecture notes and revision materials in one searchable library.
             </p>
           </div>
