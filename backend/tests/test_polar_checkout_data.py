@@ -1,13 +1,25 @@
 import unittest
 from decimal import Decimal
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from app.services.polar_checkout import create_checkout_session
+from app.services.polar_checkout import create_checkout_session, create_polar_client
 from app.services.polar_checkout_data import build_checkout_data, price_in_minor_units
 
 
 class PolarCheckoutDataTests(unittest.TestCase):
+    def test_client_uses_sandbox_by_default(self):
+        with patch("polar.v2026_10.Polar") as sdk:
+            client = create_polar_client("example-token")
+        sdk.assert_called_once_with("example-token", environment="sandbox")
+        self.assertIs(client, sdk.return_value)
+
+    def test_client_rejects_incomplete_configuration(self):
+        with self.assertRaises(ValueError):
+            create_polar_client("")
+        with self.assertRaises(ValueError):
+            create_polar_client("example-token", "unknown")
+
     def test_currency_exponents(self):
         self.assertEqual(price_in_minor_units(Decimal("7.50"), "USD"), 750)
         self.assertEqual(price_in_minor_units(Decimal("850"), "JPY"), 850)

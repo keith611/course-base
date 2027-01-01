@@ -1,5 +1,7 @@
 import os
 from functools import lru_cache
+from typing import Literal
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,7 +18,12 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 480
 
     frontend_url: str = "http://localhost:5173"
+    frontend_base_url: str = ""
     allowed_origins: str = "http://localhost:5173"
+
+    polar_access_token: str = Field(default="", repr=False)
+    polar_product_id: str = ""
+    polar_server: Literal["sandbox", "production"] = "sandbox"
 
     storage_provider: str = "local"  # local | supabase | s3
     storage_bucket: str = "documents"
