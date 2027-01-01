@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Star } from 'lucide-react'
 import { SearchBar, DocumentCard, DocumentCardSkeleton, CategoryPill } from '../components/Catalog.jsx'
-import StudyStory from '../components/StudyStory.jsx'
+import groupStudy from '../assets/study-group.jpg'
 import FaqList from '../components/FaqList.jsx'
 import { searchDocuments, getCategories, getDocumentReviews } from '../services/api.js'
 import useScrollReveal from '../hooks/useScrollReveal.js'
@@ -65,9 +65,8 @@ export default function Home() {
       <section className="campus-hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="hero-eyebrow"><span className="eyebrow-dot" /> Coursebase field notes</p>
-            <h1>Stop asking around.<br /><em>Start studying.</em></h1>
-            <p className="hero-sub">Past papers, lecture notes and study guides, collected in one searchable library.</p>
+            <h1>Stop stressing. <em>Start acing.</em></h1>
+            <p className="hero-sub">Find past papers, lecture notes and study guides for your next study session.</p>
             <SearchBar placeholder="What do you want to study today?" categories={categories} onSubmit={search} />
             <div className="hero-quick-searches" aria-label="Popular searches">
               <span>Popular:</span>
@@ -75,29 +74,11 @@ export default function Home() {
                 <Link key={type} to={'/browse?documentType=' + encodeURIComponent(type)}>{title}</Link>
               ))}
             </div>
-            <div className="hero-benefits">
-              <Link className="btn btn-primary" to="/browse">Explore resources <ArrowRight size={16} /></Link>
-              <Link className="story-how-link" to="/#how-it-works">See how it works <ArrowUpRight size={15} /></Link>
-            </div>
           </div>
-          <StudyStory />
-        </div>
-      </section>
-
-      <section className="section study-proof" aria-labelledby="journey-heading">
-        <div className="container study-proof-grid">
-          <div className="study-proof-heading"><p className="section-kicker">A familiar start</p>
-            <h2 id="journey-heading">You have enough to do already.</h2>
-            <p>Finding the right material shouldn’t take a dozen messages and three old folders.</p></div>
-          <div className="study-proof-list">
-            {[
-              ['01', 'Buried in a group chat', 'Search for a paper by subject, course or title.'],
-              ['02', 'Scattered across folders', 'Browse notes, past papers and guides together.'],
-              ['03', 'Not sure what you’re buying', 'Check the available preview and price first.'],
-            ].map(([number, problem, solution]) => <article className="study-proof-row" key={number}>
-              <span>{number}</span><div><h3>{problem}</h3><p>{solution}</p></div><ArrowRight size={18} aria-hidden="true" />
-            </article>)}
-          </div>
+          <Link className="hero-study-banner" to="/browse">
+            <img src={groupStudy} alt="Students studying together in a library" />
+            <span><strong>Find your next resource in seconds.</strong><small>Explore the Coursebase library <ArrowRight size={15} /></small></span>
+          </Link>
         </div>
       </section>
 
@@ -117,8 +98,7 @@ export default function Home() {
       <section className="section home-categories">
         <div className="container">
           <div className="section-head centered"><div>
-            <p className="section-kicker">Start with a subject</p><h2>Find material for the class you’re taking.</h2>
-            <p>Browse a subject, then narrow down to the document you need.</p>
+            <h2>Popular subjects</h2>
           </div></div>
           {categoryError && <p className="form-error" role="alert">Subjects couldn’t be loaded right now.</p>}
           <div className="category-grid">
@@ -138,6 +118,23 @@ export default function Home() {
           <div className="grid grid-3">
             {featured ? featured.map((d) => <DocumentCard key={d.id} doc={d} decorativeCover />)
               : Array.from({ length: 6 }).map((_, i) => <DocumentCardSkeleton key={i} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section study-proof" aria-labelledby="journey-heading">
+        <div className="container study-proof-grid">
+          <div className="study-proof-heading"><p className="section-kicker">A familiar start</p>
+            <h2 id="journey-heading">You have enough to do already.</h2>
+            <p>Finding the right material shouldn’t take a dozen messages and three old folders.</p></div>
+          <div className="study-proof-list">
+            {[
+              ['01', 'Buried in a group chat', 'Search for a paper by subject, course or title.'],
+              ['02', 'Scattered across folders', 'Browse notes, past papers and guides together.'],
+              ['03', 'Not sure what you’re buying', 'Check the available preview and price first.'],
+            ].map(([number, problem, solution]) => <article className="study-proof-row" key={number}>
+              <span>{number}</span><div><h3>{problem}</h3><p>{solution}</p></div><ArrowRight size={18} aria-hidden="true" />
+            </article>)}
           </div>
         </div>
       </section>

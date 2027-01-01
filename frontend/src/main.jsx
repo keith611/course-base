@@ -8,6 +8,7 @@ import './styles/global.css'
 import './styles/campus.css'
 import './styles/motion.css'
 import './styles/studyline.css'
+import './styles/night-library.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

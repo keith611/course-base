@@ -49,9 +49,17 @@ export default function Browse() {
     <div className="section browse-page">
       <div className="container">
         <div className="browse-intro">
-          <PageHeading label="Browse" title="Browse resources">Search the collection or narrow it down by subject and document type.</PageHeading>
+          <PageHeading label="Coursebase library" title="Explore study resources">Search the collection or narrow it down by subject and document type.</PageHeading>
           <SearchBar defaultValue={filters.q || ''} onSubmit={(q) => updateFilters({ ...filters, q })} />
         </div>
+        <nav className="browse-type-tabs" aria-label="Resource types">
+          {['', 'Past Paper', 'Lecture Notes', 'Study Guide'].map((type) => (
+            <button key={type} type="button" aria-pressed={type ? filters.documentType === type : !filters.documentType}
+              onClick={() => updateFilters({ ...filters, documentType: type })}>
+              {type === 'Past Paper' ? 'Past papers' : type === 'Lecture Notes' ? 'Lecture notes' : type === 'Study Guide' ? 'Study guides' : 'All resources'}
+            </button>
+          ))}
+        </nav>
         {categoryLoadError && <p className="form-error" role="alert">Categories couldn’t be loaded, so category filters may be unavailable.</p>}
 
         <div className="browse-layout" style={{ marginTop: 'var(--space-6)' }}>

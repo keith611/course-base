@@ -9,6 +9,8 @@ const NAV_LINKS = [
   { to: '/browse', label: 'Browse' },
   { to: '/categories', label: 'Subjects' },
   { to: '/#how-it-works', label: 'How it works' },
+  { to: '/browse?documentType=Past%20Paper', label: 'Past papers' },
+  { to: '/browse?documentType=Study%20Guide', label: 'Study guides' },
   { to: '/faq', label: 'FAQ' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
@@ -18,7 +20,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useState(() => {
     try {
-      return window.localStorage.getItem('coursebase-theme') === 'dark' ? 'dark' : 'light'
+      return window.localStorage.getItem('coursebase-color-mode') === 'light' ? 'light' : 'dark'
     } catch {
       return 'light'
     }
@@ -53,7 +55,7 @@ export default function Layout() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem('coursebase-theme', theme)
+      window.localStorage.setItem('coursebase-color-mode', theme)
     } catch {
       return
     }
@@ -78,7 +80,7 @@ export default function Layout() {
             Coursebase
           </Link>
           <nav className="nav-links" aria-label="Primary">
-            {NAV_LINKS.map((l) => (
+            {NAV_LINKS.slice(0, 5).map((l) => (
               <Link key={l.to} to={l.to}>{l.label}</Link>
             ))}
           </nav>
@@ -92,7 +94,7 @@ export default function Layout() {
                 <span className="account-link-label">Account</span>
               </Link>
             ) : (
-              <Link className="header-login" to="/account?mode=login" onClick={() => setOpen(false)}><UserRound size={17} /> Log in</Link>
+              <Link className="header-login" to="/account?mode=login" onClick={() => setOpen(false)}><UserRound size={17} /> Sign in</Link>
             )}
             <Link
               to="/cart"
