@@ -8,13 +8,15 @@ import { useCustomerAuth } from '../contexts/CustomerAuthContext.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { RatingInput, RatingSummary } from '../components/ReviewControls.jsx'
 import SaveResourceButton from '../components/SaveResourceButton.jsx'
+import PreviewImage from '../components/PreviewImage.jsx'
+import { formatPrice } from '../services/formatPrice.js'
 import { useStudyLibrary } from '../contexts/StudyLibraryContext.jsx'
 
 export default function DocumentDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { items, addItem } = useCart()
-  const { customer } = useCustomerAuth()
+  const { customer, loading } = useCustomerAuth()
   const { recordView } = useStudyLibrary()
   const { showToast } = useToast()
   const [doc, setDoc] = useState(null)
@@ -108,9 +110,9 @@ export default function DocumentDetails() {
   }
 
   const isInCart = items.some((item) => String(item.id) === String(doc.id))
-  const previewPages = doc.previewUrls?.length
+  const previewPages = (doc.previewUrls?.filter((url) => typeof url === 'string' && url.trim()).length
     ? doc.previewUrls
-    : doc.previewUrl ? [doc.previewUrl] : []
+    : [doc.previewUrl]).filter((url) => typeof url === 'string' && url.trim())
 
   return (
     <div className="container section document-page">
@@ -142,7 +144,7 @@ export default function DocumentDetails() {
                       onClick={() => setActivePreview({ url: previewUrl, page: index + 1 })}
                       aria-label={`View page ${index + 1} preview larger`}
                     >
-                      <img src={previewUrl} alt={`Page ${index + 1} preview of ${doc.title}`} loading="lazy" />
+                      <PreviewImage src={previewUrl} alt={`Page ${index + 1} preview of ${doc.title}`} />
                     </button>
                     <figcaption>Page {index + 1}</figcaption>
                   </figure>
@@ -174,7 +176,7 @@ export default function DocumentDetails() {
               </div>
             </div>
 
-            {customer ? (
+            {loading ? <p role="status">Checking your account…</p> : customer ? (
               <form className="review-form" onSubmit={handleReviewSubmit}>
                 <h4>{reviewData.myReview ? 'Update your review' : 'Leave a review'}</h4>
                 <RatingInput value={rating} onChange={setRating} disabled={!reviewsLoaded || submittingReview} />
@@ -224,9 +226,9 @@ export default function DocumentDetails() {
         <div className="summary-card">
           <p className="section-kicker">Resource access</p>
           <div className="doc-price" style={{ fontSize: 'var(--step-3)', marginBottom: 4 }}>
-            ${doc.price.toFixed(2)}
+            {formatPrice(doc.price, doc.currency)}
           </div>
-          <p style={{ marginBottom: 20 }}>{doc.purchaseCount} students have purchased this document</p>
+          <p style={{ marginBottom: 20 }}>{doc.purchaseCount > 0 ? `${doc.purchaseCount} students have purchased this document` : 'Available to purchase'}</p>
           <div className="summary-rating"><RatingSummary rating={reviewData.averageRating} count={reviewData.reviewCount} /></div>
           <SaveResourceButton doc={doc} />
           <button className="btn btn-primary btn-block" onClick={() => navigate(`/checkout/${doc.id}`)}>
@@ -268,7 +270,7 @@ export default function DocumentDetails() {
             >
               <X size={22} />
             </button>
-            <img
+            <PreviewImage
               src={activePreview.url}
               alt={`Enlarged page ${activePreview.page} preview of ${doc.title}`}
             />

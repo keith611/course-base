@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bookmark, LifeBuoy, Mail, Menu, Moon, Search, ShoppingCart, Sun, UserRound, X } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
@@ -23,9 +23,33 @@ export default function Layout() {
       return 'light'
     }
   })
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const { items } = useCart()
-  const { customer } = useCustomerAuth()
+  const { customer, loading } = useCustomerAuth()
+  const menuToggle = useRef(null)
+  const closeMenu = useRef(null)
+
+  useEffect(() => { setOpen(false) }, [pathname, search, hash])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeMenu.current?.focus()
+    const handleKey = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const desktop = window.matchMedia('(min-width: 1101px)')
+    const handleWidth = () => { if (desktop.matches) setOpen(false) }
+    window.addEventListener('keydown', handleKey)
+    desktop.addEventListener('change', handleWidth)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKey)
+      desktop.removeEventListener('change', handleWidth)
+      menuToggle.current?.focus({ preventScroll: true })
+    }
+  }, [open])
 
   useEffect(() => {
     try {
@@ -62,7 +86,7 @@ export default function Layout() {
             <Link to="/browse" className="header-search" aria-label="Search resources" title="Search resources"><Search size={19} /></Link>
             <Link to="/library" className="library-link" aria-label="Study library" title="Study library"
               onClick={() => setOpen(false)}><Bookmark size={19} /><span>Library</span></Link>
-            {customer ? (
+            {loading ? <span className="account-loading" aria-label="Checking your account" /> : customer ? (
               <Link className="account-link" to="/account" aria-label="Account" title="Account" onClick={() => setOpen(false)}>
                 <span className="account-avatar" aria-hidden="true">{customerInitials(customer)}</span>
                 <span className="account-link-label">Account</span>
@@ -91,21 +115,28 @@ export default function Layout() {
             </button>
             <button
               className="nav-toggle"
+              ref={menuToggle}
+              type="button"
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
+              aria-controls="mobile-drawer"
               onClick={() => setOpen((o) => !o)}
             >
               {open ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
-        <nav className={`mobile-nav ${open ? 'open' : ''}`} aria-label="Mobile">
-          {!customer && <Link to="/account?mode=login" onClick={() => setOpen(false)}>Log in</Link>}
-          {NAV_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
-          ))}
-        </nav>
       </header>
+      {open && <div className="mobile-drawer-overlay" onClick={() => setOpen(false)}>
+        <nav id="mobile-drawer" className="mobile-drawer" aria-label="Mobile" onClick={(event) => event.stopPropagation()}>
+          <div className="mobile-drawer-heading"><strong>Coursebase</strong>
+            <button ref={closeMenu} type="button" aria-label="Close menu" onClick={() => setOpen(false)}><X size={22} /></button>
+          </div>
+          {!loading && <Link to={customer ? '/account' : '/account?mode=login'} onClick={() => setOpen(false)}>{customer ? 'Account' : 'Log in'}</Link>}
+          {NAV_LINKS.map((l) => <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>)}
+          <Link to="/library" onClick={() => setOpen(false)}>Study library</Link>
+        </nav>
+      </div>}
 
       <main>
         <div className="route-transition" key={pathname}>
@@ -146,7 +177,7 @@ function Footer() {
           <div>
             <h4>Coursebase</h4>
             <p style={{ color: 'var(--text-inverse)', maxWidth: '32ch' }}>
-              University past papers, notes and revision materials from institutions around the world.
+              Study papers, lecture notes and revision materials in one searchable library.
             </p>
           </div>
           <div>

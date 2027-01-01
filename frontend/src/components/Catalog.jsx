@@ -4,6 +4,8 @@ import { ArrowUpRight, BarChart3, BookOpen, Briefcase, Calculator, Check, Cpu, F
 import { useCart } from '../contexts/CartContext.jsx'
 import { RatingSummary } from './ReviewControls.jsx'
 import SaveResourceButton from './SaveResourceButton.jsx'
+import PreviewImage from './PreviewImage.jsx'
+import { formatPrice } from '../services/formatPrice.js'
 import paperPhoto from '../assets/study-together.jpg'
 import notesPhoto from '../assets/study-notes.jpg'
 import guidePhoto from '../assets/study-group.jpg'
@@ -20,9 +22,9 @@ export function DocumentCard({ doc, decorativeCover = false }) {
   return (
     <article className={`doc-card cover-${cover}`}>
       <Link to={`/documents/${doc.id}`} className="doc-card-cover" aria-label={`Open ${doc.title}`}>
-        <div className={`doc-card-thumb ${doc.thumbnailUrl ? '' : 'has-placeholder'}`}>
-          {doc.thumbnailUrl
-            ? <img src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
+        <div className={`doc-card-thumb ${!doc.thumbnailUrl?.trim() ? 'has-placeholder' : ''}`}>
+          {doc.thumbnailUrl?.trim()
+            ? <PreviewImage src={doc.thumbnailUrl} alt={`First page preview of ${doc.title}`} />
             : (
               <>
                 {decorativeCover && <img className="placeholder-photo" src={coverPhoto} alt="" loading="lazy" />}
@@ -49,8 +51,8 @@ export function DocumentCard({ doc, decorativeCover = false }) {
       </div>
       <div className="doc-card-footer">
         <div className="doc-card-price-line">
-          <span className="doc-price">${doc.price.toFixed(2)}</span>
-          <span className="doc-purchases">{doc.purchaseCount} purchases</span>
+          <span className="doc-price">{formatPrice(doc.price, doc.currency)}</span>
+          <span className="doc-purchases">{doc.purchaseCount > 0 ? `${doc.purchaseCount} purchases` : doc.year ? `Edition ${doc.year}` : 'Study resource'}</span>
         </div>
         <button
           className={`quick-add-button ${isInCart ? 'added' : ''}`}

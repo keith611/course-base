@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { UniversityCard, CategoryPill } from '../components/Catalog.jsx'
 import { getUniversities, getCategories } from '../services/api.js'
 import PageHeading from '../components/PageHeading.jsx'
