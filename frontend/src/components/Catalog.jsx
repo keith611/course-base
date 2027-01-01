@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, BarChart3, BookOpen, Briefcase, Calculator, Check, Cpu, FileText, GraduationCap, HeartPulse, Monitor, Scale, Search, ShoppingCart, Stethoscope, Wrench } from 'lucide-react'
 import { useCart } from '../contexts/CartContext.jsx'
@@ -6,6 +6,7 @@ import { RatingSummary } from './ReviewControls.jsx'
 import SaveResourceButton from './SaveResourceButton.jsx'
 import PreviewImage from './PreviewImage.jsx'
 import { formatPrice } from '../services/formatPrice.js'
+import { searchDocuments } from '../services/api.js'
 import paperPhoto from '../assets/study-together.jpg'
 import notesPhoto from '../assets/study-notes.jpg'
 import guidePhoto from '../assets/study-group.jpg'
@@ -128,23 +129,82 @@ export function CategoryPill({ category, documentCount, index = 0 }) {
 export function SearchBar({ defaultValue = '', onSubmit, placeholder, categories }) {
   const [value, setValue] = useState(defaultValue)
   const [categoryId, setCategoryId] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [searchState, setSearchState] = useState('idle')
+  const [focused, setFocused] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const listId = useId()
+  const navigate = useNavigate()
+  const query = value.trim()
+  const showSuggestions = focused && query.length >= 2 && searchState !== 'idle'
+
   useEffect(() => { setValue(defaultValue) }, [defaultValue])
+  useEffect(() => {
+    setSuggestions([])
+    setActiveIndex(-1)
+    if (query.length < 2) {
+      setSearchState('idle')
+      return undefined
+    }
+    let active = true
+    setSearchState('loading')
+    const timer = window.setTimeout(() => {
+      searchDocuments({ q: query, categoryId, pageSize: 6 }).then((result) => {
+        if (!active) return
+        setSuggestions(result.results.slice(0, 6))
+        setSearchState('ready')
+      }).catch(() => { if (active) setSearchState('error') })
+    }, 250)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [query, categoryId])
+
+  function selectSuggestion(doc) {
+    setFocused(false)
+    setActiveIndex(-1)
+    navigate('/documents/' + encodeURIComponent(doc.id))
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      setFocused(false)
+      setActiveIndex(-1)
+    } else if (showSuggestions && suggestions.length && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault()
+      setActiveIndex((index) => event.key === 'ArrowDown'
+        ? (index + 1) % suggestions.length
+        : (index <= 0 ? suggestions.length - 1 : index - 1))
+    } else if (event.key === 'Enter' && showSuggestions && activeIndex >= 0 && suggestions[activeIndex]) {
+      event.preventDefault()
+      selectSuggestion(suggestions[activeIndex])
+    }
+  }
+
   return (
+    <div className="search-autocomplete" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+    }}>
     <form
       className="search-bar"
       role="search"
-      onSubmit={(e) => { e.preventDefault(); onSubmit(value, categoryId) }}
+      onSubmit={(e) => { e.preventDefault(); setFocused(false); onSubmit(value, categoryId) }}
     >
       {categories && <Search className="search-leading-icon" size={19} aria-hidden="true" />}
       <input
         type="text"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => { setValue(e.target.value); setFocused(true); setActiveIndex(-1) }}
+        onFocus={() => setFocused(true)}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder || 'Search university, course, subject or past paper...'}
         aria-label="Search documents"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={showSuggestions}
+        aria-controls={showSuggestions ? listId : undefined}
+        aria-activedescendant={showSuggestions && activeIndex >= 0 ? listId + '-' + activeIndex : undefined}
       />
       {categories && (
-        <select aria-label="Search by subject" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <select aria-label="Search by subject" value={categoryId} onFocus={() => setFocused(false)} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">All subjects</option>
           {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
@@ -153,5 +213,21 @@ export function SearchBar({ defaultValue = '', onSubmit, placeholder, categories
         <Search size={18} /> Search
       </button>
     </form>
+    {showSuggestions && <div className="search-suggestions">
+      <div id={listId} role="listbox" aria-label="Document suggestions">
+        {searchState === 'ready' && suggestions.map((doc, index) => (
+          <div key={doc.id} id={listId + '-' + index} role="option" aria-selected={activeIndex === index}
+            className="search-suggestion" onMouseDown={(event) => event.preventDefault()}
+            onMouseEnter={() => setActiveIndex(index)} onClick={() => selectSuggestion(doc)}>
+            <FileText size={18} aria-hidden="true" />
+            <span><strong>{doc.title}</strong><small>{[doc.courseCode, doc.documentType, doc.categoryName].filter(Boolean).join(' · ')}</small></span>
+          </div>
+        ))}
+      </div>
+      {searchState !== 'ready' || !suggestions.length ? <p role="status">
+        {searchState === 'loading' ? 'Finding documents…' : searchState === 'error' ? 'Suggestions unavailable. You can still search.' : 'No matching documents.'}
+      </p> : <p className="suggestion-hint">Use ↑ ↓ to select or search for all results</p>}
+    </div>}
+    </div>
   )
 }

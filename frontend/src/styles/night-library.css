@@ -228,3 +228,23 @@
 .site-shell[data-theme="light"] .study-proof-row p { color: var(--text-muted); }
 .site-shell[data-theme="light"] .study-proof-list,
 .site-shell[data-theme="light"] .study-proof-row { border-color: var(--paper-line); }
+
+.site-shell .campus-hero { overflow: visible; z-index: 2; }
+.search-autocomplete { position: relative; width: 100%; text-align: left; }
+.search-autocomplete:focus-within { z-index: 10; }
+.search-suggestions {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 10;
+  overflow: hidden; background: var(--white); color: var(--text-primary);
+  border: 1px solid var(--paper-line); border-radius: 8px; box-shadow: var(--shadow-card);
+}
+.search-suggestion {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  cursor: pointer; border-bottom: 1px solid var(--paper-line);
+}
+.search-suggestion > svg { flex-shrink: 0; color: var(--signal-blue); }
+.search-suggestion > span { display: grid; min-width: 0; }
+.search-suggestion strong { font-size: .9rem; line-height: 1.3; }
+.search-suggestion small { color: var(--text-muted); font-size: .75rem; }
+.search-suggestion[aria-selected="true"], .search-suggestion:hover { background: var(--paper); }
+.search-suggestions p { margin: 0; padding: 12px 14px; color: var(--text-muted); font-size: .8rem; }
+.search-suggestions .suggestion-hint { padding: 7px 14px; }
