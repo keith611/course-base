@@ -1,4 +1,7 @@
-import io\nimport zipfile\n\nfrom fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+import io
+import zipfile
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.dependencies import get_current_admin
