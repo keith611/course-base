@@ -230,6 +230,30 @@ def reconcile_order_status(db: Session, order: Order) -> str:
     if result.status == payment.status:
         return order.status
 
+    # Provider polling happens outside the lock. Re-lock and refresh before
+    # applying the result so a webhook or another poll cannot settle twice.
+    order = (
+        db.query(Order)
+        .filter(Order.id == order.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    payment = (
+        db.query(Payment)
+        .filter(Payment.id == payment.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    if order.status in (
+        OrderStatus.paid.value,
+        OrderStatus.failed.value,
+        OrderStatus.cancelled.value,
+        OrderStatus.refunded.value,
+    ) or result.status == payment.status:
+        return order.status
+
     payment.status = result.status
     if result.status == "successful":
         order.status = OrderStatus.paid.value
