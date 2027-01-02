@@ -276,11 +276,12 @@ def replace_document_file(
         raise HTTPException(
             400, f"Unsupported file type '{ext}'. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
 
-    file_bytes = file.file.read()
+    file_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(400, "File exceeds the 25MB upload limit")
     if len(file_bytes) == 0:
         raise HTTPException(400, "Uploaded file is empty")
+    _validate_upload_content(ext, file_bytes)
 
     preview_images = _generate_preview_images(ext, file_bytes, file.filename or "document")
 
