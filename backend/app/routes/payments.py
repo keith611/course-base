@@ -255,7 +255,8 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         # doesn't retry forever, but do nothing.
         return {"received": True}
 
-    if payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value):
+    if (payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value)
+            and event["status"] != PaymentStatus.refunded.value):
         return {"received": True, "note": "already processed"}  # idempotent
 
     order = db.query(Order).filter(Order.id == payment.order_id).first()
