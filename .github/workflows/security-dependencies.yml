@@ -45,30 +45,23 @@ jobs:
         run: npm audit --audit-level=high
 
   snyk:
-    name: Snyk dependency scan
+    name: Snyk dependency and source scan
     runs-on: ubuntu-latest
-    env:
-      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Install Snyk CLI
-        if: env.SNYK_TOKEN != ''
-        run: npm install --global snyk
-      - name: Authenticate Snyk
-        if: env.SNYK_TOKEN != ''
-        run: snyk auth "$SNYK_TOKEN"
-      - name: Scan backend dependencies
-        if: env.SNYK_TOKEN != ''
-        run: snyk test --file=backend/requirements.txt --package-manager=pip --severity-threshold=high
-      - name: Scan frontend dependencies
-        if: env.SNYK_TOKEN != ''
-        run: snyk test --file=frontend/package-lock.json --package-manager=npm --severity-threshold=high
-      - name: Scan source code with Snyk Code
-        if: env.SNYK_TOKEN != ''
-        run: snyk code test --severity-threshold=high
-      - name: Explain skipped Snyk scan
-        if: env.SNYK_TOKEN == ''
-        run: echo "Snyk scan skipped: add the SNYK_TOKEN repository secret to enable it."
+      - name: Scan dependencies and source with Snyk when configured
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "Snyk scan skipped: add the SNYK_TOKEN repository Actions secret."
+            exit 0
+          fi
+          npm install --global snyk
+          snyk auth "$SNYK_TOKEN"
+          snyk test --file=backend/requirements.txt --package-manager=pip --severity-threshold=high
+          snyk test --file=frontend/package-lock.json --package-manager=npm --severity-threshold=high
+          snyk code test --severity-threshold=high
