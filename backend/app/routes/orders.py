@@ -138,11 +138,20 @@ def recover_purchases(payload: RecoveryRequest, db: Session = Depends(get_db)):
         Order.customer_email == email, Order.status == OrderStatus.paid.value
     ).first()
 
-    if has_orders:
+    # Per-address throttling prevents the recovery endpoint being used to
+    # repeatedly email the same customer. Keep the response identical so the
+    # endpoint does not reveal whether an address has paid orders.
+    now = datetime.utcnow()
+    recent_requests = db.query(RecoveryToken).filter(
+        RecoveryToken.email == email,
+        RecoveryToken.created_at >= now - timedelta(hours=1),
+    ).count()
+
+    if has_orders and recent_requests < 3:
         token = generate_secure_token()
         db.add(RecoveryToken(
             email=email, token=token,
-            expires_at=datetime.utcnow() + timedelta(minutes=settings.recovery_token_expiry_minutes),
+            expires_at=now + timedelta(minutes=settings.recovery_token_expiry_minutes),
         ))
         db.commit()
         recovery_url = f"{settings.frontend_url.rstrip('/')}/recover/{token}"
