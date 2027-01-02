@@ -29,7 +29,9 @@ def create_order(
     customer: Customer = Depends(get_current_customer),
 ):
     doc = db.query(Document).filter(
-        Document.uuid == payload.documentId).first()
+        Document.uuid == payload.documentId,
+        Document.status == "published",
+    ).first()
     if not doc:
         raise HTTPException(404, "Document not found")
 
@@ -44,7 +46,7 @@ def create_order(
     db.add(order)
     db.commit()
     db.refresh(order)
-    order.document = doc  # avoid extra query for the response
+    order.document = doc
     return OrderOut.from_model(order)
 
 
@@ -80,12 +82,7 @@ def get_order_status(
     db: Session = Depends(get_db),
     customer: Customer = Depends(get_current_customer),
 ):
-    """Polled by the frontend after initiating payment. Always re-derives
-    status from the order/payment records (and, where the provider supports
-    polling, from the provider itself) — never trusts anything the client
-    sends about whether payment succeeded.
-    """
-    from app.routes.payments import reconcile_order_status  # local import avoids a circular import at module load
+    from app.routes.payments import reconcile_order_status
 
     order = _get_order_or_404(order_uuid, db)
     _require_order_owner(order, customer)
@@ -99,30 +96,21 @@ def get_order_access(
     db: Session = Depends(get_db),
     customer: Customer = Depends(get_current_customer),
 ):
-    """Issues (or returns the existing) secure access token for a paid order.
-    Only callable once the order's status is 'paid' — set exclusively by
-    verified payment confirmation (see routes/payments.py), never by this
-    endpoint itself.
-    """
     order = _get_order_or_404(order_uuid, db)
     _require_order_owner(order, customer)
     if order.status != OrderStatus.paid.value:
-        raise HTTPException(
-            402, "Payment has not been confirmed for this order yet")
+        raise HTTPException(402, "Payment has not been confirmed for this order yet")
 
     access = ensure_order_access(db, order)
     return AccessGrantResponse(accessToken=access.access_token)
 
 
 def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
-    """Return the access record for a confirmed order."""
     if order.status != OrderStatus.paid.value:
         raise ValueError("Order must be paid")
     existing = db.query(DocumentAccess).filter(
         DocumentAccess.order_id == order.id).first()
     if existing:
-        # Renew an expired link for a still-paid order. The download count is
-        # kept, so renewing never resets the download limit.
         if existing.expires_at < datetime.utcnow():
             existing.expires_at = datetime.utcnow() + timedelta(
                 hours=settings.access_token_expiry_hours)
@@ -145,12 +133,7 @@ def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
 
 @router.post("/orders/recover", response_model=RecoveryResponse)
 def recover_purchases(payload: RecoveryRequest, db: Session = Depends(get_db)):
-    """Always returns the same success message regardless of whether the
-    email has any purchases, so this endpoint can't be used to test which
-    emails have bought something. Only mints and emails a token when
-    matching orders actually exist.
-    """
-    email = payload.email.lower()  # accounts are stored in lowercase
+    email = str(payload.email).strip().lower()
     has_orders = db.query(Order).filter(
         Order.customer_email == email, Order.status == OrderStatus.paid.value
     ).first()
@@ -162,32 +145,30 @@ def recover_purchases(payload: RecoveryRequest, db: Session = Depends(get_db)):
             expires_at=datetime.utcnow() + timedelta(minutes=settings.recovery_token_expiry_minutes),
         ))
         db.commit()
-        recovery_url = f"{settings.frontend_url}/recover/{token}"
+        recovery_url = f"{settings.frontend_url.rstrip('/')}/recover/{token}"
         send_recovery_link(email, recovery_url)
 
     return RecoveryResponse(message="If that email has purchases, a recovery link has been sent.")
 
 
-@router.get("/orders/recover/{token}", response_model=list[AccessGrantResponse])
+@router.post("/orders/recover/{token}", response_model=list[AccessGrantResponse])
 def redeem_recovery_token(token: str, db: Session = Depends(get_db)):
-    """Redeems a one-time recovery token (from the emailed link) and
-    returns access tokens for every paid order tied to that email. The
-    recovery token itself expires and can only be used once.
-    """
+    """Redeem only after an explicit user action (POST); GET requests never consume tokens."""
+    now = datetime.utcnow()
+    claimed = db.query(RecoveryToken).filter(
+        RecoveryToken.token == token,
+        RecoveryToken.used_at.is_(None),
+        RecoveryToken.expires_at > now,
+    ).update({RecoveryToken.used_at: now}, synchronize_session=False)
+    if claimed != 1:
+        db.rollback()
+        raise HTTPException(410, "Recovery link is invalid, expired, or already used")
+
     record = db.query(RecoveryToken).filter(
         RecoveryToken.token == token).first()
-    if not record:
-        raise HTTPException(
-            404, "Recovery link is invalid or has already been used")
-    if record.used_at is not None:
-        raise HTTPException(410, "Recovery link has already been used")
-    if record.expires_at < datetime.utcnow():
-        raise HTTPException(410, "Recovery link has expired")
-
-    record.used_at = datetime.utcnow()
-
     orders = db.query(Order).filter(
-        Order.customer_email == record.email, Order.status == OrderStatus.paid.value
+        Order.customer_email == record.email,
+        Order.status == OrderStatus.paid.value,
     ).all()
 
     tokens = [
