@@ -234,10 +234,10 @@ def reconcile_order_status(db: Session, order: Order) -> str:
     if result.status == "successful":
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
-        db.commit()
         from app.routes.orders import ensure_order_access
         from app.config import get_settings
         access = ensure_order_access(db, order)
+        db.commit()
         access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
             order.amount), order.currency, access_url)
@@ -319,10 +319,10 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
     if event["status"] == "successful":
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
-        db.commit()
         from app.routes.orders import ensure_order_access
         from app.config import get_settings
         access = ensure_order_access(db, order)
+        db.commit()
         access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
             order.amount), order.currency, access_url)
