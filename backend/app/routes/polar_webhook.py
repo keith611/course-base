@@ -115,6 +115,14 @@ def _apply_paid(db: Session, order: Order, payment: Payment, data: dict):
         db.commit()
         logger.error("Order %s was paid twice; refund Polar order %s", order.uuid, data.get("id"))
         return {"received": True, "result": "duplicate payment"}
+    if order.status in (OrderStatus.cancelled.value, OrderStatus.refunded.value):
+        db.commit()
+        logger.error(
+            "Late Polar payment for closed order %s needs review; refund Polar order %s",
+            order.uuid,
+            data.get("id"),
+        )
+        return {"received": True, "result": "late payment requires review"}
 
     order.status = OrderStatus.paid.value
     db.query(Document).filter(Document.id == order.document_id).update(

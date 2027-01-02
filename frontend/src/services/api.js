@@ -319,7 +319,7 @@ export function downloadAccess(token) {
 
 export async function redeemPurchaseRecovery(token) {
   if (USE_MOCK) throw new ApiError('Recovery links require the backend service.', 501)
-  return realFetch(`/orders/recover/${encodeURIComponent(token)}`)
+  return realFetch(`/orders/recover/${encodeURIComponent(token)}`, { method: 'POST' })
 }
 
 // --- Purchase recovery --------------------------------------------------------

@@ -1,6 +1,7 @@
 import json
 import logging
 import uuid
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -63,10 +64,11 @@ def create_payment(
             meta={},
         )
     except Exception as exc:
+        logger.error("Payment provider initiation failed: %s", type(exc).__name__)
         payment.status = PaymentStatus.failed.value
         order.status = OrderStatus.failed.value
         db.commit()
-        raise HTTPException(502, f"Could not start payment: {exc}") from exc
+        raise HTTPException(502, "Could not start payment") from exc
 
     payment.status = result.status
     payment.provider_transaction_id = result.provider_transaction_id
@@ -111,12 +113,34 @@ def create_polar_checkout(
     """Start a Polar hosted checkout. This never marks the order paid or
     grants access; that needs server-side verification of the payment.
     """
-    order = _get_order_or_404(payload.orderId, db)
-    if order.customer_id != customer.id:
+    # Serialize checkout creation for this order. The row lock prevents
+    # concurrent clicks/retries from creating multiple chargeable sessions.
+    order = db.query(Order).filter(
+        Order.uuid == payload.orderId
+    ).with_for_update().first()
+    if not order or order.customer_id != customer.id:
         raise HTTPException(404, "Order not found")
     if order.status not in (OrderStatus.pending.value, OrderStatus.processing.value,
                             OrderStatus.failed.value):
         raise HTTPException(409, "This order can no longer be paid")
+
+    active_payment = (
+        db.query(Payment)
+        .filter(
+            Payment.order_id == order.id,
+            Payment.provider == "polar",
+            Payment.status.in_((PaymentStatus.pending.value, PaymentStatus.processing.value)),
+        )
+        .order_by(Payment.created_at.desc())
+        .first()
+    )
+    if active_payment:
+        if active_payment.polar_checkout_url:
+            return PolarCheckoutResponse(checkoutUrl=active_payment.polar_checkout_url)
+        if active_payment.created_at > datetime.utcnow() - timedelta(minutes=5):
+            raise HTTPException(409, "Checkout is already being prepared; please retry shortly")
+        active_payment.status = PaymentStatus.failed.value
+        db.commit()
 
     settings = get_settings()
     frontend = settings.frontend_base_url.strip().rstrip("/")
@@ -206,14 +230,38 @@ def reconcile_order_status(db: Session, order: Order) -> str:
     if result.status == payment.status:
         return order.status
 
+    # Provider polling happens outside the lock. Re-lock and refresh before
+    # applying the result so a webhook or another poll cannot settle twice.
+    order = (
+        db.query(Order)
+        .filter(Order.id == order.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    payment = (
+        db.query(Payment)
+        .filter(Payment.id == payment.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
+    if order.status in (
+        OrderStatus.paid.value,
+        OrderStatus.failed.value,
+        OrderStatus.cancelled.value,
+        OrderStatus.refunded.value,
+    ) or result.status == payment.status:
+        return order.status
+
     payment.status = result.status
     if result.status == "successful":
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
-        db.commit()
         from app.routes.orders import ensure_order_access
         from app.config import get_settings
         access = ensure_order_access(db, order)
+        db.commit()
         access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
             order.amount), order.currency, access_url)
@@ -243,29 +291,74 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
     except NotImplementedError as exc:
         raise HTTPException(501, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Invalid webhook payload: {exc}") from exc
+        logger.warning("Rejected provider webhook (%s)", type(exc).__name__)
+        raise HTTPException(400, "Invalid webhook payload") from exc
+
+    allowed_statuses = {
+        PaymentStatus.pending.value,
+        PaymentStatus.processing.value,
+        PaymentStatus.successful.value,
+        PaymentStatus.failed.value,
+        PaymentStatus.cancelled.value,
+        PaymentStatus.refunded.value,
+    }
+    if (
+        not isinstance(event, dict)
+        or not isinstance(event.get("provider_transaction_id"), str)
+        or not event.get("provider_transaction_id")
+        or event.get("status") not in allowed_statuses
+    ):
+        raise HTTPException(400, "Invalid webhook payload")
 
     payment = db.query(Payment).filter(
-        Payment.provider_transaction_id == event["provider_transaction_id"]
+        Payment.provider_transaction_id == event["provider_transaction_id"],
+        Payment.provider == provider_name,
     ).first()
     if not payment:
         # Unknown transaction — acknowledge without error so the provider
         # doesn't retry forever, but do nothing.
         return {"received": True}
 
-    if payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value):
-        return {"received": True, "note": "already processed"}  # idempotent
+    # Serialize state transitions for the order and re-read payment status
+    # after acquiring the lock so concurrent/replayed webhooks remain idempotent.
+    order = (
+        db.query(Order)
+        .filter(Order.id == payment.order_id)
+        .with_for_update()
+        .populate_existing()
+        .first()
+    )
+    if not order:
+        return {"received": True}
+    db.refresh(payment)
 
-    order = db.query(Order).filter(Order.id == payment.order_id).first()
+    if payment.status == PaymentStatus.refunded.value:
+        return {"received": True, "note": "already refunded"}
+    if (payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value)
+            and event["status"] != PaymentStatus.refunded.value):
+        return {"received": True, "note": "already processed"}
+
     payment.status = event["status"]
 
     if event["status"] == "successful":
+        if order.status in (
+            OrderStatus.paid.value,
+            OrderStatus.cancelled.value,
+            OrderStatus.refunded.value,
+        ):
+            db.commit()
+            logger.error(
+                "Provider payment for terminal order %s needs review; provider=%s",
+                order.uuid,
+                provider_name,
+            )
+            return {"received": True, "note": "duplicate or late payment requires review"}
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
-        db.commit()
         from app.routes.orders import ensure_order_access
         from app.config import get_settings
         access = ensure_order_access(db, order)
+        db.commit()
         access_url = f"{get_settings().frontend_url.rstrip('/')}/access/{access.access_token}"
         send_purchase_receipt(order.customer_email, order.document.title, float(
             order.amount), order.currency, access_url)
@@ -273,6 +366,21 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         order.status = OrderStatus.failed.value
         db.commit()
         send_payment_failed(order.customer_email, order.document.title)
+    elif event["status"] == "refunded":
+        payment.status = PaymentStatus.refunded.value
+        still_paid = db.query(Payment.id).filter(
+            Payment.order_id == order.id,
+            Payment.id != payment.id,
+            Payment.status == PaymentStatus.successful.value,
+        ).first()
+        if not still_paid:
+            order.status = OrderStatus.refunded.value
+            from app.models import DocumentAccess
+            from datetime import datetime
+            db.query(DocumentAccess).filter(
+                DocumentAccess.order_id == order.id
+            ).update({DocumentAccess.expires_at: datetime.utcnow()})
+        db.commit()
     else:
         db.commit()
 

@@ -119,6 +119,43 @@ class PolarCheckoutRouteTests(unittest.TestCase):
         self.assertIsNone(payment.provider_transaction_id)
         self.assertEqual((payment.amount, payment.currency), (Decimal("7.50"), "EUR"))
 
+    def test_reuses_an_existing_active_polar_checkout(self):
+        with self.Session() as db:
+            order = db.query(Order).one()
+            db.add(Payment(
+                order_id=order.id,
+                provider="polar",
+                idempotency_key="existing-polar-checkout",
+                polar_checkout_id="checkout-existing",
+                polar_checkout_url=CHECKOUT_URL,
+                amount=order.amount,
+                currency=order.currency,
+                status="processing",
+            ))
+            db.commit()
+
+        response = self.post()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {"checkoutUrl": CHECKOUT_URL})
+        self.polar.checkouts.create.assert_not_called()
+
+    def test_does_not_create_a_second_checkout_while_one_is_starting(self):
+        with self.Session() as db:
+            order = db.query(Order).one()
+            db.add(Payment(
+                order_id=order.id,
+                provider="polar",
+                idempotency_key="pending-polar-checkout",
+                amount=order.amount,
+                currency=order.currency,
+                status="pending",
+            ))
+            db.commit()
+
+        response = self.post()
+        self.assertEqual(response.status_code, 409)
+        self.polar.checkouts.create.assert_not_called()
+
     def test_status_poll_cannot_mark_polar_order_paid(self):
         self.assertEqual(self.post().status_code, 200)
         with patch("app.routes.payments.get_provider") as get_provider:

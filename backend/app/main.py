@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,12 +34,67 @@ app = FastAPI(
     openapi_url=None if settings.is_production else "/openapi.json",
 )
 
-if settings.is_production and (
-    len(settings.jwt_secret) < 32
-    or settings.jwt_secret == "change-this-to-a-long-random-string"
-):
-    raise RuntimeError(
-        "Production requires a unique JWT_SECRET of at least 32 characters")
+if settings.is_production:
+    if (len(settings.jwt_secret) < 32
+            or settings.jwt_secret == "change-this-to-a-long-random-string"):
+        raise RuntimeError(
+            "Production requires a unique JWT_SECRET of at least 32 characters")
+
+    origins = settings.allowed_origins_list
+    if not origins or "*" in origins:
+        raise RuntimeError("Production CORS origins must be explicit HTTPS origins")
+    for origin in origins:
+        parsed_origin = urlsplit(origin)
+        if (parsed_origin.scheme != "https" or not parsed_origin.netloc
+                or parsed_origin.path not in ("", "/")
+                or parsed_origin.query or parsed_origin.fragment):
+            raise RuntimeError("Production CORS origins must be HTTPS origins without paths or query strings")
+
+    storage_provider = settings.storage_provider.casefold()
+    if storage_provider not in {"s3", "supabase"}:
+        raise RuntimeError("Production must use configured private S3-compatible object storage")
+    if not settings.storage_bucket.strip():
+        raise RuntimeError("A private production STORAGE_BUCKET is required")
+    if settings.s3_endpoint_url:
+        parsed_storage_endpoint = urlsplit(settings.s3_endpoint_url)
+        if parsed_storage_endpoint.scheme != "https" or not parsed_storage_endpoint.netloc:
+            raise RuntimeError("Production object-storage endpoints must use HTTPS")
+    if storage_provider == "supabase" and not all((
+        settings.s3_endpoint_url,
+        settings.s3_access_key_id,
+        settings.s3_secret_access_key,
+    )):
+        raise RuntimeError("Supabase production storage requires its HTTPS endpoint and service credentials")
+
+    for frontend_url in (settings.frontend_url, settings.frontend_base_url):
+        parsed_frontend = urlsplit(frontend_url)
+        if parsed_frontend.scheme != "https" or not parsed_frontend.netloc:
+            raise RuntimeError("Production FRONTEND_URL and FRONTEND_BASE_URL must be valid HTTPS URLs")
+
+    email_provider = settings.email_provider.casefold()
+    if email_provider not in {"sendgrid", "smtp"}:
+        raise RuntimeError("Production must use SendGrid or SMTP; console email can expose recovery links in logs")
+    if email_provider == "sendgrid" and not settings.sendgrid_api_key:
+        raise RuntimeError("SENDGRID_API_KEY is required for the configured production email provider")
+    if email_provider == "smtp":
+        if not settings.smtp_host:
+            raise RuntimeError("SMTP_HOST is required for the configured production email provider")
+        if settings.smtp_username and not settings.smtp_password:
+            raise RuntimeError("SMTP_PASSWORD is required when SMTP_USERNAME is configured")
+
+    polar_configured = any((
+        settings.polar_access_token,
+        settings.polar_product_id,
+        settings.polar_webhook_secret,
+    ))
+    if polar_configured and not all((
+        settings.polar_access_token,
+        settings.polar_product_id,
+        settings.polar_webhook_secret,
+    )):
+        raise RuntimeError("POLAR_ACCESS_TOKEN, POLAR_PRODUCT_ID, and POLAR_WEBHOOK_SECRET must be configured together")
+    if polar_configured and settings.polar_server != "production":
+        raise RuntimeError("Production must use POLAR_SERVER=production; sandbox checkout is not allowed")
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,9 +121,17 @@ async def add_security_headers(request: Request, call_next):
         "Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault(
         "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.path.startswith((
+        "/api/auth",
+        "/api/admin",
+        "/api/orders",
+        "/api/access",
+    )):
+        response.headers.setdefault("Cache-Control", "no-store")
+        response.headers.setdefault("Pragma", "no-cache")
     if settings.is_production:
         response.headers.setdefault(
-            "Strict-Transport-Security", "max-age=31536000")
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
 

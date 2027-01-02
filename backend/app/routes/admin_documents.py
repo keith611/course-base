@@ -1,3 +1,6 @@
+import io
+import zipfile
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session, joinedload
 
@@ -16,6 +19,38 @@ router = APIRouter(prefix="/api/admin/documents", tags=["admin-documents"])
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25MB
 ALLOWED_EXTENSIONS = {".pdf", ".doc", ".docx"}
+
+
+def _validate_upload_content(extension: str, file_bytes: bytes) -> None:
+    """Reject extension/content mismatches and suspicious DOCX archives."""
+    if extension == ".pdf":
+        if not file_bytes.startswith(b"%PDF-"):
+            raise HTTPException(400, "The uploaded file is not a valid PDF")
+        return
+    if extension == ".doc":
+        if not file_bytes.startswith(bytes.fromhex("D0CF11E0A1B11AE1")):
+            raise HTTPException(400, "The uploaded file is not a valid DOC file")
+        return
+    if extension == ".docx":
+        try:
+            with zipfile.ZipFile(io.BytesIO(file_bytes)) as archive:
+                names = set(archive.namelist())
+                infos = archive.infolist()
+                total_uncompressed = sum(item.file_size for item in infos)
+                if ("[Content_Types].xml" not in names
+                        or "word/document.xml" not in names
+                        or len(infos) > 2000
+                        or total_uncompressed > 100 * 1024 * 1024
+                        or any(item.file_size > 0 and item.compress_size == 0
+                               for item in infos)
+                        or any(item.compress_size > 0 and
+                               item.file_size / item.compress_size > 100
+                               for item in infos)):
+                    raise HTTPException(400, "The uploaded DOCX file is invalid or unsafe")
+        except zipfile.BadZipFile as error:
+            raise HTTPException(400, "The uploaded file is not a valid DOCX") from error
+        return
+    raise HTTPException(400, "Unsupported document type")
 
 
 def _doc_options(query):
@@ -143,11 +178,12 @@ def create_document(
         raise HTTPException(
             400, f"Unsupported file type '{ext}'. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
 
-    file_bytes = file.file.read()
+    file_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(400, "File exceeds the 25MB upload limit")
     if len(file_bytes) == 0:
         raise HTTPException(400, "Uploaded file is empty")
+    _validate_upload_content(ext, file_bytes)
 
     preview_images = _generate_preview_images(ext, file_bytes, file.filename or "document")
 
@@ -240,11 +276,12 @@ def replace_document_file(
         raise HTTPException(
             400, f"Unsupported file type '{ext}'. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
 
-    file_bytes = file.file.read()
+    file_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(400, "File exceeds the 25MB upload limit")
     if len(file_bytes) == 0:
         raise HTTPException(400, "Uploaded file is empty")
+    _validate_upload_content(ext, file_bytes)
 
     preview_images = _generate_preview_images(ext, file_bytes, file.filename or "document")
 

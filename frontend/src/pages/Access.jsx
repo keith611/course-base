@@ -62,24 +62,35 @@ export function PurchaseAccess() {
 
 export function RedeemPurchases() {
   const { token } = useParams()
-  const redemption = React.useRef(null)
   const [links, setLinks] = useState(null)
   const [error, setError] = useState('')
-  useEffect(() => {
-    let active = true
-    if (!redemption.current || redemption.current.token !== token) {
-      redemption.current = { token, promise: redeemPurchaseRecovery(token) }
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleRedeem = async () => {
+    if (submitting || links !== null) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const result = await redeemPurchaseRecovery(token)
+      setLinks(result)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
     }
-    redemption.current.promise.then((result) => { if (active) setLinks(result) })
-      .catch((err) => { if (active) setError(err.message) })
-    return () => { active = false }
-  }, [token])
+  }
+
   return (
     <div className="container section">
       <div className="state-panel">
-        <h2>Recovered purchases</h2>
+        <h2>Recover your purchases</h2>
         {error ? <><p role="alert">{error}</p><Link to="/recover" className="btn btn-primary">Request a new link</Link></>
-          : links === null ? <p>Recovering your purchases…</p>
+          : links === null ? <>
+            <p>Tap below to securely restore access to your purchases. This link can only be used once.</p>
+            <button type="button" className="btn btn-primary" disabled={submitting} onClick={handleRedeem}>
+              {submitting ? 'Recovering your purchases…' : 'Restore my purchases'}
+            </button>
+          </>
           : links.length === 0 ? <p>No purchases found.</p>
           : links.map((link, index) => (
             <Link key={link.accessToken} to={`/access/${link.accessToken}`} className="btn btn-ghost">
