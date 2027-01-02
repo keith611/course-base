@@ -287,18 +287,33 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         raise HTTPException(400, "Invalid webhook payload")
 
     payment = db.query(Payment).filter(
-        Payment.provider_transaction_id == event["provider_transaction_id"]
+        Payment.provider_transaction_id == event["provider_transaction_id"],
+        Payment.provider == provider_name,
     ).first()
     if not payment:
         # Unknown transaction — acknowledge without error so the provider
         # doesn't retry forever, but do nothing.
         return {"received": True}
 
+    # Serialize state transitions for the order and re-read payment status
+    # after acquiring the lock so concurrent/replayed webhooks remain idempotent.
+    order = (
+        db.query(Order)
+        .filter(Order.id == payment.order_id)
+        .with_for_update()
+        .populate_existing()
+        .first()
+    )
+    if not order:
+        return {"received": True}
+    db.refresh(payment)
+
+    if payment.status == PaymentStatus.refunded.value:
+        return {"received": True, "note": "already refunded"}
     if (payment.status in (PaymentStatus.successful.value, PaymentStatus.failed.value)
             and event["status"] != PaymentStatus.refunded.value):
-        return {"received": True, "note": "already processed"}  # idempotent
+        return {"received": True, "note": "already processed"}
 
-    order = db.query(Order).filter(Order.id == payment.order_id).first()
     payment.status = event["status"]
 
     if event["status"] == "successful":
