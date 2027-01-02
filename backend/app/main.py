@@ -63,10 +63,11 @@ if settings.is_production:
         raise RuntimeError("Production must use SendGrid or SMTP; console email can expose recovery links in logs")
     if email_provider == "sendgrid" and not settings.sendgrid_api_key:
         raise RuntimeError("SENDGRID_API_KEY is required for the configured production email provider")
-    if email_provider == "smtp" and not settings.smtp_host:
-        raise RuntimeError("SMTP_HOST is required for the configured production email provider")
-    if settings.smtp_username and not settings.smtp_password:
-        raise RuntimeError("SMTP_PASSWORD is required when SMTP_USERNAME is configured")
+    if email_provider == "smtp":
+        if not settings.smtp_host:
+            raise RuntimeError("SMTP_HOST is required for the configured production email provider")
+        if settings.smtp_username and not settings.smtp_password:
+            raise RuntimeError("SMTP_PASSWORD is required when SMTP_USERNAME is configured")
 
     polar_configured = any((
         settings.polar_access_token,
