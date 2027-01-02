@@ -341,6 +341,18 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
     payment.status = event["status"]
 
     if event["status"] == "successful":
+        if order.status in (
+            OrderStatus.paid.value,
+            OrderStatus.cancelled.value,
+            OrderStatus.refunded.value,
+        ):
+            db.commit()
+            logger.error(
+                "Provider payment for terminal order %s needs review; provider=%s",
+                order.uuid,
+                provider_name,
+            )
+            return {"received": True, "note": "duplicate or late payment requires review"}
         order.status = OrderStatus.paid.value
         order.document.purchase_count += 1
         from app.routes.orders import ensure_order_access
