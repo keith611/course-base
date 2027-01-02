@@ -106,6 +106,16 @@ def get_order_access(
 
 
 def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
+    # Serialize access-token creation/renewal per order. This keeps concurrent
+    # recovery and checkout-return requests from minting multiple download
+    # allowances for the same purchase.
+    order = (
+        db.query(Order)
+        .filter(Order.id == order.id)
+        .with_for_update()
+        .populate_existing()
+        .one()
+    )
     if order.status != OrderStatus.paid.value:
         raise ValueError("Order must be paid")
     existing = db.query(DocumentAccess).filter(
