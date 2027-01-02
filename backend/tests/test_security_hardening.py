@@ -113,7 +113,7 @@ class SecurityHardeningTests(unittest.TestCase):
             "app.routes.access.generate_signed_url",
             return_value="https://signed.example/document",
         ):
-            first = self.client.get("/api/access/test-access-token/download")
+            first = self.client.get("/api/access/test-access-token/download", follow_redirects=False)
             second = self.client.get("/api/access/test-access-token/download")
             third = self.client.get("/api/access/test-access-token/download")
         self.assertEqual(first.status_code, 307)
@@ -122,6 +122,14 @@ class SecurityHardeningTests(unittest.TestCase):
         with self.Session() as db:
             access = db.query(DocumentAccess).one()
             self.assertEqual(access.download_count, 2)
+
+    def test_access_is_revoked_when_order_is_refunded(self):
+        with self.Session() as db:
+            order = db.query(Order).one()
+            order.status = "refunded"
+            db.commit()
+        response = self.client.get("/api/access/test-access-token")
+        self.assertEqual(response.status_code, 410)
 
     def test_pdf_upload_requires_pdf_signature(self):
         _validate_upload_content(".pdf", b"%PDF-1.7 test")
