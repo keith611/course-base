@@ -66,6 +66,9 @@ jobs:
       - name: Scan frontend dependencies
         if: env.SNYK_TOKEN != ''
         run: snyk test --file=frontend/package-lock.json --package-manager=npm --severity-threshold=high
+      - name: Scan source code with Snyk Code
+        if: env.SNYK_TOKEN != ''
+        run: snyk code test --severity-threshold=high
       - name: Explain skipped Snyk scan
         if: env.SNYK_TOKEN == ''
         run: echo "Snyk scan skipped: add the SNYK_TOKEN repository secret to enable it."
