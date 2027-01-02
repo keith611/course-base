@@ -28,8 +28,20 @@ jobs:
           host = (parsed.hostname or "").lower()
           if parsed.scheme != "https" or not host:
               raise SystemExit("Target must be a valid HTTPS staging URL.")
-          if not any(marker in host for marker in ("staging", "preview", "test")):
-              raise SystemExit("Refusing scan: hostname must clearly identify staging, preview, or test. Production targets are not allowed.")
+          production_aliases = {
+              "course-base.vercel.app",
+              "course-base-sam-tucker-s-projects1.vercel.app",
+              "course-base-git-main-sam-tucker-s-projects1.vercel.app",
+          }
+          is_vercel_preview = (
+              host.endswith("-sam-tucker-s-projects1.vercel.app")
+              and host not in production_aliases
+          )
+          explicitly_named_nonprod = any(
+              marker in host for marker in ("staging", "preview", "test")
+          )
+          if host in production_aliases or not (is_vercel_preview or explicitly_named_nonprod):
+              raise SystemExit("Refusing scan: only a Vercel deployment-specific preview or explicitly named staging/test host is allowed. Production aliases are blocked.")
           print(f"Approved non-production target: {host}")
           PY
       - name: Run OWASP ZAP baseline scan
