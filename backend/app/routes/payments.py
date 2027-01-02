@@ -1,6 +1,7 @@
 import json
 import logging
 import uuid
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -112,12 +113,34 @@ def create_polar_checkout(
     """Start a Polar hosted checkout. This never marks the order paid or
     grants access; that needs server-side verification of the payment.
     """
-    order = _get_order_or_404(payload.orderId, db)
-    if order.customer_id != customer.id:
+    # Serialize checkout creation for this order. The row lock prevents
+    # concurrent clicks/retries from creating multiple chargeable sessions.
+    order = db.query(Order).filter(
+        Order.uuid == payload.orderId
+    ).with_for_update().first()
+    if not order or order.customer_id != customer.id:
         raise HTTPException(404, "Order not found")
     if order.status not in (OrderStatus.pending.value, OrderStatus.processing.value,
                             OrderStatus.failed.value):
         raise HTTPException(409, "This order can no longer be paid")
+
+    active_payment = (
+        db.query(Payment)
+        .filter(
+            Payment.order_id == order.id,
+            Payment.provider == "polar",
+            Payment.status.in_((PaymentStatus.pending.value, PaymentStatus.processing.value)),
+        )
+        .order_by(Payment.created_at.desc())
+        .first()
+    )
+    if active_payment:
+        if active_payment.polar_checkout_url:
+            return PolarCheckoutResponse(checkoutUrl=active_payment.polar_checkout_url)
+        if active_payment.created_at > datetime.utcnow() - timedelta(minutes=5):
+            raise HTTPException(409, "Checkout is already being prepared; please retry shortly")
+        active_payment.status = PaymentStatus.failed.value
+        db.commit()
 
     settings = get_settings()
     frontend = settings.frontend_base_url.strip().rstrip("/")
