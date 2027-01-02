@@ -131,6 +131,22 @@ class SecurityHardeningTests(unittest.TestCase):
             self.assertIsNotNone(token.used_at)
             self.assertEqual(db.query(DocumentAccess).count(), 1)
 
+    def test_failed_recovery_grant_does_not_consume_token(self):
+        settings = SimpleNamespace(
+            access_token_expiry_hours=24,
+            access_token_download_limit=5,
+        )
+        with patch("app.routes.orders.settings", settings), patch(
+            "app.routes.orders.ensure_order_access",
+            side_effect=RuntimeError("simulated access grant failure"),
+        ):
+            with self.assertRaises(RuntimeError):
+                self.client.post("/api/orders/recover/one-time-test-token")
+        with self.Session() as db:
+            token = db.query(RecoveryToken).one()
+            self.assertIsNone(token.used_at)
+            self.assertEqual(db.query(DocumentAccess).count(), 1)
+
     def test_download_limit_is_enforced(self):
         with patch(
             "app.routes.access.generate_signed_url",
@@ -145,6 +161,17 @@ class SecurityHardeningTests(unittest.TestCase):
         with self.Session() as db:
             access = db.query(DocumentAccess).one()
             self.assertEqual(access.download_count, 2)
+
+    def test_failed_storage_signing_does_not_consume_download(self):
+        with patch(
+            "app.routes.access.generate_signed_url",
+            side_effect=RuntimeError("simulated storage outage"),
+        ):
+            response = self.client.get("/api/access/test-access-token/download")
+        self.assertEqual(response.status_code, 503)
+        with self.Session() as db:
+            access = db.query(DocumentAccess).one()
+            self.assertEqual(access.download_count, 0)
 
     def test_access_is_revoked_when_order_is_refunded(self):
         with self.Session() as db:
