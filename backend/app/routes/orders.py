@@ -102,6 +102,7 @@ def get_order_access(
         raise HTTPException(402, "Payment has not been confirmed for this order yet")
 
     access = ensure_order_access(db, order)
+    db.commit()
     return AccessGrantResponse(accessToken=access.access_token)
 
 
@@ -124,7 +125,6 @@ def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
         if existing.expires_at < datetime.utcnow():
             existing.expires_at = datetime.utcnow() + timedelta(
                 hours=settings.access_token_expiry_hours)
-            db.commit()
         return existing
 
     access = DocumentAccess(
@@ -136,8 +136,7 @@ def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
         download_limit=settings.access_token_download_limit,
     )
     db.add(access)
-    db.commit()
-    db.refresh(access)
+    db.flush()
     return access
 
 
