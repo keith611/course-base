@@ -50,8 +50,21 @@ if settings.is_production:
                 or parsed_origin.query or parsed_origin.fragment):
             raise RuntimeError("Production CORS origins must be HTTPS origins without paths or query strings")
 
-    if settings.storage_provider.casefold() not in {"s3", "supabase"}:
+    storage_provider = settings.storage_provider.casefold()
+    if storage_provider not in {"s3", "supabase"}:
         raise RuntimeError("Production must use configured private S3-compatible object storage")
+    if not settings.storage_bucket.strip():
+        raise RuntimeError("A private production STORAGE_BUCKET is required")
+    if settings.s3_endpoint_url:
+        parsed_storage_endpoint = urlsplit(settings.s3_endpoint_url)
+        if parsed_storage_endpoint.scheme != "https" or not parsed_storage_endpoint.netloc:
+            raise RuntimeError("Production object-storage endpoints must use HTTPS")
+    if storage_provider == "supabase" and not all((
+        settings.s3_endpoint_url,
+        settings.s3_access_key_id,
+        settings.s3_secret_access_key,
+    )):
+        raise RuntimeError("Supabase production storage requires its HTTPS endpoint and service credentials")
 
     for frontend_url in (settings.frontend_url, settings.frontend_base_url):
         parsed_frontend = urlsplit(frontend_url)
@@ -80,6 +93,8 @@ if settings.is_production:
         settings.polar_webhook_secret,
     )):
         raise RuntimeError("POLAR_ACCESS_TOKEN, POLAR_PRODUCT_ID, and POLAR_WEBHOOK_SECRET must be configured together")
+    if polar_configured and settings.polar_server != "production":
+        raise RuntimeError("Production must use POLAR_SERVER=production; sandbox checkout is not allowed")
 
 app.add_middleware(
     CORSMiddleware,
