@@ -33,12 +33,27 @@ app = FastAPI(
     openapi_url=None if settings.is_production else "/openapi.json",
 )
 
-if settings.is_production and (
-    len(settings.jwt_secret) < 32
-    or settings.jwt_secret == "change-this-to-a-long-random-string"
-):
-    raise RuntimeError(
-        "Production requires a unique JWT_SECRET of at least 32 characters")
+if settings.is_production:
+    if (len(settings.jwt_secret) < 32
+            or settings.jwt_secret == "change-this-to-a-long-random-string"):
+        raise RuntimeError(
+            "Production requires a unique JWT_SECRET of at least 32 characters")
+
+    origins = settings.allowed_origins_list
+    if not origins or "*" in origins or any(not origin.startswith("https://") for origin in origins):
+        raise RuntimeError("Production CORS origins must be explicit HTTPS origins; wildcard and HTTP origins are forbidden")
+
+    if settings.storage_provider.casefold() == "local":
+        raise RuntimeError("Production must use private object storage; local file storage is not allowed")
+
+    if not settings.frontend_url.startswith("https://") or not settings.frontend_base_url.startswith("https://"):
+        raise RuntimeError("Production FRONTEND_URL and FRONTEND_BASE_URL must be HTTPS URLs")
+
+    if settings.email_provider.casefold() == "console":
+        raise RuntimeError("Production must use a configured email provider; console email can expose recovery links in logs")
+
+    if settings.polar_access_token and not settings.polar_webhook_secret:
+        raise RuntimeError("POLAR_WEBHOOK_SECRET is required when Polar checkout is configured")
 
 app.add_middleware(
     CORSMiddleware,
@@ -67,7 +82,7 @@ async def add_security_headers(request: Request, call_next):
         "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if settings.is_production:
         response.headers.setdefault(
-            "Strict-Transport-Security", "max-age=31536000")
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
 
 
