@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from app.models import DocumentAccess, Order, Payment
+from app.models import Document, DocumentAccess, Order, Payment
 from tests.test_polar_checkout_route import PolarCheckoutRouteTests
 
 
