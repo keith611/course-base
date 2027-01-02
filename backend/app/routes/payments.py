@@ -63,10 +63,11 @@ def create_payment(
             meta={},
         )
     except Exception as exc:
+        logger.error("Payment provider initiation failed: %s", type(exc).__name__)
         payment.status = PaymentStatus.failed.value
         order.status = OrderStatus.failed.value
         db.commit()
-        raise HTTPException(502, f"Could not start payment: {exc}") from exc
+        raise HTTPException(502, "Could not start payment") from exc
 
     payment.status = result.status
     payment.provider_transaction_id = result.provider_transaction_id
@@ -243,7 +244,8 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
     except NotImplementedError as exc:
         raise HTTPException(501, str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(400, f"Invalid webhook payload: {exc}") from exc
+        logger.warning("Rejected provider webhook (%s)", type(exc).__name__)
+        raise HTTPException(400, "Invalid webhook payload") from exc
 
     payment = db.query(Payment).filter(
         Payment.provider_transaction_id == event["provider_transaction_id"]
@@ -273,6 +275,21 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         order.status = OrderStatus.failed.value
         db.commit()
         send_payment_failed(order.customer_email, order.document.title)
+    elif event["status"] == "refunded":
+        payment.status = PaymentStatus.refunded.value
+        still_paid = db.query(Payment.id).filter(
+            Payment.order_id == order.id,
+            Payment.id != payment.id,
+            Payment.status == PaymentStatus.successful.value,
+        ).first()
+        if not still_paid:
+            order.status = OrderStatus.refunded.value
+            from app.models import DocumentAccess
+            from datetime import datetime
+            db.query(DocumentAccess).filter(
+                DocumentAccess.order_id == order.id
+            ).update({DocumentAccess.expires_at: datetime.utcnow()})
+        db.commit()
     else:
         db.commit()
 
