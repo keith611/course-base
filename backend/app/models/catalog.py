@@ -97,7 +97,7 @@ class Document(Base):
     uuid: Mapped[str] = mapped_column(
         String(36), unique=True, index=True, default=lambda: str(uuid.uuid4()))
 
-    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
     slug: Mapped[str] = mapped_column(
         String(300), unique=True, index=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=True)

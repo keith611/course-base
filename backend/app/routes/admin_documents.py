@@ -10,7 +10,7 @@ from app.services.document_preview import (
     generate_document_previews,
 )
 from app.services.storage import delete_private_file, save_private_file
-from app.utils.slugify import make_slug
+from app.utils.slugify import make_document_slug
 
 router = APIRouter(prefix="/api/admin/documents", tags=["admin-documents"])
 
@@ -159,7 +159,7 @@ def create_document(
     try:
         preview_keys = _save_preview_images(preview_images)
         doc = Document(
-            title=title, slug=make_slug(title, course, str(year) if year is not None else None), description=description,
+            title=title, slug=make_document_slug(title, course, str(year) if year is not None else None), description=description,
             keywords=list(dict.fromkeys(keyword.strip() for keyword in keywords if keyword.strip())),
             university_id=universityId, category_id=categoryId, document_type_id=documentTypeId,
             country_id=countryId, faculty=faculty, course=course, course_code=courseCode,
