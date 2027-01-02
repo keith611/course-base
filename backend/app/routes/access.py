@@ -1,5 +1,6 @@
 import mimetypes
 import time
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -16,6 +17,7 @@ from app.services.storage import StorageError, generate_signed_url, read_local_f
 
 router = APIRouter(prefix="/api", tags=["access"])
 settings = get_settings()
+logger = logging.getLogger("coursebase.access")
 
 
 def _get_access_or_404(token: str, db: Session) -> DocumentAccess:
@@ -60,7 +62,13 @@ def download_document(token: str, request: Request, db: Session = Depends(get_db
     cannot all pass a stale read of download_count.
     """
     access = _get_access_or_404(token, db)
-    from sqlalchemy import update
+    # Generate the signed URL before reserving a download. If storage signing
+    # is unavailable, the customer's download allowance remains untouched.
+    try:
+        signed_url = generate_signed_url(access.document.private_file_path)
+    except Exception as error:
+        logger.error("Could not generate document download URL: %s", type(error).__name__)
+        raise HTTPException(503, "Document downloads are temporarily unavailable") from error
 
     reserved_id = db.execute(
         update(DocumentAccess)
@@ -93,8 +101,6 @@ def download_document(token: str, request: Request, db: Session = Depends(get_db
         synchronize_session=False,
     )
     db.commit()
-
-    signed_url = generate_signed_url(access.document.private_file_path)
     return RedirectResponse(signed_url)
 
 
