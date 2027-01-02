@@ -4,11 +4,12 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Document, DocumentAccess, DownloadLog
+from app.models import Document, DocumentAccess, DownloadLog, Order, OrderStatus
 from app.schemas.document import DocumentOut
 from app.schemas.order import AccessOut
 from app.services.storage import StorageError, generate_signed_url, read_local_file
@@ -20,7 +21,9 @@ settings = get_settings()
 def _get_access_or_404(token: str, db: Session) -> DocumentAccess:
     access = (
         db.query(DocumentAccess)
-        .options(joinedload(DocumentAccess.document).joinedload(Document.university),
+        .options(
+            joinedload(DocumentAccess.order),
+            joinedload(DocumentAccess.document).joinedload(Document.university),
                  joinedload(DocumentAccess.document).joinedload(
                      Document.category),
                  joinedload(DocumentAccess.document).joinedload(
@@ -33,6 +36,8 @@ def _get_access_or_404(token: str, db: Session) -> DocumentAccess:
         raise HTTPException(404, "Access link is invalid or has expired")
     if access.expires_at < datetime.utcnow():
         raise HTTPException(410, "Access link has expired")
+    if not access.order or access.order.status != OrderStatus.paid.value:
+        raise HTTPException(410, "Purchase access is no longer active")
     return access
 
 
@@ -63,6 +68,12 @@ def download_document(token: str, request: Request, db: Session = Depends(get_db
             DocumentAccess.id == access.id,
             DocumentAccess.expires_at > datetime.utcnow(),
             DocumentAccess.download_count < DocumentAccess.download_limit,
+            exists(
+                select(1).where(
+                    Order.id == DocumentAccess.order_id,
+                    Order.status == OrderStatus.paid.value,
+                )
+            ),
         )
         .values(download_count=DocumentAccess.download_count + 1)
         .returning(DocumentAccess.id)
