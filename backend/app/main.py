@@ -80,6 +80,14 @@ async def add_security_headers(request: Request, call_next):
         "Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault(
         "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.path.startswith((
+        "/api/auth",
+        "/api/admin",
+        "/api/orders",
+        "/api/access",
+    )):
+        response.headers.setdefault("Cache-Control", "no-store")
+        response.headers.setdefault("Pragma", "no-cache")
     if settings.is_production:
         response.headers.setdefault(
             "Strict-Transport-Security", "max-age=31536000; includeSubDomains")
