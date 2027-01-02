@@ -49,21 +49,38 @@ def get_access(token: str, db: Session = Depends(get_db)):
 
 @router.get("/access/{token}/download")
 def download_document(token: str, request: Request, db: Session = Depends(get_db)):
-    """Generates a fresh short-lived signed URL for each download and
-    redirects to it, so the storage key is never exposed as a permanent
-    link. Enforces the per-access download limit and logs every download.
+    """Atomically reserve one download before issuing a short-lived signed URL.
+
+    The conditional UPDATE is the concurrency guard: simultaneous requests
+    cannot all pass a stale read of download_count.
     """
     access = _get_access_or_404(token, db)
-    if access.download_count >= access.download_limit:
+    from sqlalchemy import update
+
+    reserved_id = db.execute(
+        update(DocumentAccess)
+        .where(
+            DocumentAccess.id == access.id,
+            DocumentAccess.expires_at > datetime.utcnow(),
+            DocumentAccess.download_count < DocumentAccess.download_limit,
+        )
+        .values(download_count=DocumentAccess.download_count + 1)
+        .returning(DocumentAccess.id)
+    ).scalar_one_or_none()
+
+    if reserved_id is None:
+        db.rollback()
         raise HTTPException(403, "Download limit reached for this purchase")
 
-    access.download_count += 1
     db.add(DownloadLog(
         document_access_id=access.id,
         ip_address=request.client.host if request.client else None,
         user_agent=request.headers.get("user-agent"),
     ))
-    access.document.download_count += 1
+    db.query(Document).filter(Document.id == access.document_id).update(
+        {Document.download_count: Document.download_count + 1},
+        synchronize_session=False,
+    )
     db.commit()
 
     signed_url = generate_signed_url(access.document.private_file_path)
@@ -72,10 +89,7 @@ def download_document(token: str, request: Request, db: Session = Depends(get_db
 
 @router.get("/internal/local-storage/{key:path}")
 def local_storage_fallback(key: str, expires: int):
-    """Dev-only stand-in for a real object store's presigned URL. Only
-    active when STORAGE_PROVIDER=local. Never used in production — S3 and
-    Supabase Storage generate their own presigned URLs directly.
-    """
+    """Dev-only stand-in for a real object store's presigned URL."""
     if settings.is_production or settings.storage_provider != "local":
         raise HTTPException(404, "Not found")
     if time.time() > expires:
@@ -85,4 +99,5 @@ def local_storage_fallback(key: str, expires: int):
     except StorageError:
         raise HTTPException(404, "File not found")
     media_type = mimetypes.guess_type(key)[0] or "application/octet-stream"
-    return Response(content=content, media_type=media_type)
+    return Response(content=content, media_type=media_type,
+                    headers={"Content-Disposition": "attachment"})
