@@ -134,9 +134,11 @@ def ensure_order_access(db: Session, order: Order) -> DocumentAccess:
 @router.post("/orders/recover", response_model=RecoveryResponse)
 def recover_purchases(payload: RecoveryRequest, db: Session = Depends(get_db)):
     email = str(payload.email).strip().lower()
+    # Lock a stable paid-order row so simultaneous requests for the same
+    # address serialize around the per-address request counter on PostgreSQL.
     has_orders = db.query(Order).filter(
         Order.customer_email == email, Order.status == OrderStatus.paid.value
-    ).first()
+    ).with_for_update().first()
 
     # Per-address throttling prevents the recovery endpoint being used to
     # repeatedly email the same customer. Keep the response identical so the
