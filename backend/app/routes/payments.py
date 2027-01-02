@@ -247,6 +247,22 @@ async def payment_webhook(provider_name: str, request: Request, db: Session = De
         logger.warning("Rejected provider webhook (%s)", type(exc).__name__)
         raise HTTPException(400, "Invalid webhook payload") from exc
 
+    allowed_statuses = {
+        PaymentStatus.pending.value,
+        PaymentStatus.processing.value,
+        PaymentStatus.successful.value,
+        PaymentStatus.failed.value,
+        PaymentStatus.cancelled.value,
+        PaymentStatus.refunded.value,
+    }
+    if (
+        not isinstance(event, dict)
+        or not isinstance(event.get("provider_transaction_id"), str)
+        or not event.get("provider_transaction_id")
+        or event.get("status") not in allowed_statuses
+    ):
+        raise HTTPException(400, "Invalid webhook payload")
+
     payment = db.query(Payment).filter(
         Payment.provider_transaction_id == event["provider_transaction_id"]
     ).first()
