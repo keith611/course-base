@@ -114,8 +114,8 @@ class SecurityHardeningTests(unittest.TestCase):
             return_value="https://signed.example/document",
         ):
             first = self.client.get("/api/access/test-access-token/download", follow_redirects=False)
-            second = self.client.get("/api/access/test-access-token/download")
-            third = self.client.get("/api/access/test-access-token/download")
+            second = self.client.get("/api/access/test-access-token/download", follow_redirects=False)
+            third = self.client.get("/api/access/test-access-token/download", follow_redirects=False)
         self.assertEqual(first.status_code, 307)
         self.assertEqual(second.status_code, 307)
         self.assertEqual(third.status_code, 403)
