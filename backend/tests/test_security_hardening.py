@@ -92,6 +92,29 @@ class SecurityHardeningTests(unittest.TestCase):
             token = db.query(RecoveryToken).one()
             self.assertIsNone(token.used_at)
 
+    def test_recovery_email_requests_are_throttled(self):
+        with self.Session() as db:
+            db.query(RecoveryToken).delete()
+            db.commit()
+        settings = SimpleNamespace(
+            frontend_url="https://shop.example",
+            recovery_token_expiry_minutes=30,
+        )
+        with patch("app.routes.orders.settings", settings), patch(
+            "app.routes.orders.send_recovery_link"
+        ) as send_link:
+            responses = [
+                self.client.post(
+                    "/api/orders/recover",
+                    json={"email": "buyer@example.com"},
+                )
+                for _ in range(4)
+            ]
+        self.assertTrue(all(response.status_code == 200 for response in responses))
+        self.assertEqual(send_link.call_count, 3)
+        with self.Session() as db:
+            self.assertEqual(db.query(RecoveryToken).count(), 3)
+
     def test_recovery_post_claims_token_once(self):
         settings = SimpleNamespace(
             access_token_expiry_hours=24,
